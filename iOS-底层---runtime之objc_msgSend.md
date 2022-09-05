@@ -1,15 +1,25 @@
 
-##Runtime的消息机制
 
-##方法调用
+**了解Objective-C**
+
+- Objective-C是一门动态性比较强的编程语言，跟C、C++等语言有着很大不同；(动态性：在程序运行过程中可以改变和添加一些方法、属性。)
+- Objective-C的动态性是由Runtime的一套API接口来实现的；
+
+> Runtime API提供的对外调用接口基本上都是C语言的，其源码由C、C++、汇编语言编写；runtime中很多经常用到的API实现一般都是通过汇编代码实现，比如：objc_msgSend()
+
+[runtime底层官方源码下载](https://www.jianshu.com/p/de76c727a77c)
+
+## Runtime的消息机制
+
+## 方法调用
 
 >在OC中的方法调用都转换为运行时API-->  `objc_msgSend()`函数的调用; objc_msgSend如果找不到合适的方法进行调用，会报`unrecognized selector sent to instance`(该方法找不到)的错误
 
-###关于SEL
+### 关于SEL
 
 - SEL: @selecter  方法选择器   和 runtime的API-->`sel_registerName()`函数作用等同
 
-##objc_msgSend()的执行流程三阶段：`消息发送`、`动态方法解析`、`消息转发`
+## objc_msgSend()的执行流程三阶段：`消息发送`、`动态方法解析`、`消息转发`
 
 >消息发送
 
@@ -17,14 +27,13 @@
 
 ![消息发送流程@2x.png](https://upload-images.jianshu.io/upload_images/4068785-525bf5bda70bd911.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-###逻辑解读：
+### 逻辑解读：
 
 - 1. 判断消息接收者(receiver)是否为空(是否为0)，是直接return；
 - 2. 查找缓存 -- >CacheLookup,找到直接调用结束查找；
 - 3. 拿到class_rw_t中的methods进行遍历(如果是有序的就直接二分查找(折半查找)，无序直接for循环)，找到了底层执行 goto done 返回imp，并添加到缓存中并结束查找；
 - 4. 当前类找不到，通过superclass找到父类的缓存和方法列表中查找;步骤和以上三条相同；
 - 5. 如果父类方法列表中依然没有找到，就去父类的父类中找；一旦找到基类的方法列表中还是没有，就需要进入下一个阶段：动态方法解析；
-
 
 >动态方法解析
 
@@ -67,18 +76,18 @@ _class_resolveMethod(id inst, SEL sel, Class cls)
 }
 ```
 
-###逻辑解读：
+### 逻辑解读：
 
 - 1. 判断消息接收者是否曾经进行过动态解析
-       是：直接走消息转发-->_objc_msgForward_impcache
-       否：调用[cls resolveInstanceMethod:sel]或者[cls resolveClassMethod:sel]方法来动态解析方法
+  是：直接走消息转发-->_objc_msgForward_impcache
+  否：调用[cls resolveInstanceMethod:sel]或者[cls resolveClassMethod:sel]方法来动态解析方法
 - 2. 解析成功 底层执行 goto retry，标记为已经动态解析；
 - 3. 走消息发送流程：‘从receiverClass的cache中查找方法’ 这一步开始执行
 
 ```
 #import <objc/runtime.h>
 
-###一个类只做了 - (void) test 方法的声明，没有实现
+### 一个类只做了 - (void) test 方法的声明，没有实现
 
 - (void)other
 {
@@ -102,7 +111,7 @@ _class_resolveMethod(id inst, SEL sel, Class cls)
     return [super resolveInstanceMethod:sel];
 }
 
-###一个类只做了 + (void) test 方法的声明，没有实现
+### 一个类只做了 + (void) test 方法的声明，没有实现
 void c_other(id self, SEL _cmd)
 {
     NSLog(@"c_other - %@ - %@", self, NSStringFromSelector(_cmd));
@@ -120,7 +129,7 @@ void c_other(id self, SEL _cmd)
 
 ```
 
-###动态添加方法
+### 动态添加方法
 
 ![动态添加方法@2x.png](https://upload-images.jianshu.io/upload_images/4068785-c9d9968a4634cf07.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -179,7 +188,7 @@ STATIC_ENTRY __objc_msgForward_impcache
 ```
 
 
-###逻辑解读：
+### 逻辑解读：
 
 前提：在当前消息接收者体系中找不到方法的具体实现(自己没有能力来处理，将消息转发给别人来处理)
 - 1. 进入 int  __forwarding__(void *frameStackPointer, int isStret) 函数
@@ -312,7 +321,7 @@ STATIC_ENTRY __objc_msgForward_impcache
 
 ```
 
-##特殊的NSProxy
+## 特殊的NSProxy
 
 - `NSProxy`是一个为对象定义接口的抽象父类，并且为其它对象或者一些不存在的对象扮演了`替身`角色。[具体的可以看下NSProxy的官方文档](https://developer.apple.com/documentation/foundation/nsproxy)
 说白了`NSProxy`就是一个万能替身
@@ -324,7 +333,7 @@ STATIC_ENTRY __objc_msgForward_impcache
 - NSProxy对象不需要调用init初始化，因为它本来就没有init方法
 - 查找方法时先判断当前继承自NSProxy的类自己有没有该方法，如果没有就跳过消息发送和动态解析，直接来到消息转发阶段；
 1. (NSMethodSignature *)methodSignatureForSelector:(SEL)sel方法必须实现
- 2. (void)forwardInvocation:(NSInvocation *)invocation必须实现
+2. (void)forwardInvocation:(NSInvocation *)invocation必须实现
 
 ```
 @interface NSProxy <NSObject> {
@@ -362,10 +371,9 @@ STATIC_ENTRY __objc_msgForward_impcache
 
 ```
 
-##objc_msgSend()的执行流程 - 源码跟读
+## objc_msgSend()的执行流程 - 源码跟读
 
 ![QQ20200402-161206@2x.png](https://upload-images.jianshu.io/upload_images/4068785-29df5fe314818a48.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-
 
 > ENTRY _objc_msgSend 汇编源码
 ```
@@ -420,13 +428,11 @@ LReturnZero:
  
 ```
 
-##探索：什么情况下会走折半查找 ？
+## 探索：什么情况下会走折半查找 ？
 
 源码：
 
 ```
-
-
 #define ALWAYS_INLINE inline __attribute__((always_inline)) //添加后声明的函数必然是内联函数
 #define NEVER_INLINE __attribute__((noinline)) //添加后声明的函数不在是内联函数
 
@@ -473,7 +479,7 @@ ALWAYS_INLINE static method_t * static method_t * search_method_list_inline(cons
 ```
 
 
-###关键源码解读 `isFixedUp `：
+### 关键源码解读 `isFixedUp `：
 
 ```
 
@@ -509,7 +515,7 @@ static const uint32_t uniqued_method_list = 1;
 
 ```
 
-###关键源码解读 `isExpectedSize `：
+### 关键源码解读 `isExpectedSize `：
 
 ```
    
@@ -559,7 +565,7 @@ static const uint32_t uniqued_method_list = 1;
 
 ```
 
-###关于`flags()`解读：
+### 关于`flags()`解读：
 
 ```
 
@@ -610,7 +616,7 @@ entsizeAndFlags 在addMethod(添加方法)时赋值操作片段
 
 ```
 
-###折半查找的魅力
+### 折半查找的魅力
 
 ```
 /***********************************************************************
