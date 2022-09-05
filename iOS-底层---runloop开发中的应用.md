@@ -27,7 +27,10 @@ NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，�
 所以如果没必要就不要轻易去使用 `[[NSRunLoop currentRunLoop] run] ` ！
 </sub>
 
-- 线程保活封装实现
+> 线程保活封装实现
+
+[C语言实现线程保活](https://www.jianshu.com/p/1349263f0a2c)
+[OC实现线程保活](https://www.jianshu.com/p/3b02124f1bc1)
 
 <sub>`知识点`</sub>
 
@@ -39,12 +42,9 @@ NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，�
 - (void)performSelector:(SEL)aSelector onThread:(NSThread *)thr withObject:(nullable id)arg waitUntilDone:(BOOL)wait API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0));
 ```
 
-[C语言实现线程保活](https://www.jianshu.com/p/1349263f0a2c)
-[OC实现线程保活](https://www.jianshu.com/p/3b02124f1bc1)
+> 解决NSTimer在滑动时停止工作的问题
 
-## 解决NSTimer在滑动时停止工作的问题
-
- 设置定时器的Mode为：NSRunLoopCommonModes
+设置定时器的Mode为：NSRunLoopCommonModes
 
 ```
  // NSDefaultRunLoopMode、UITrackingRunLoopMode才是真正存在的模式
