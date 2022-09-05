@@ -1,11 +1,9 @@
 
-<sub>
 `iOS`系统中有两个关于`Runloop`的对象：`NSRunLoop` 和 `CFRunLoopRef`
 `NSRunloop`是Foundation框架提供的，是对CoreFoundation框架提供的`CFRunloopRef`的封装。
 `CoreFoundation提供的是纯C语言的API，都是线程安全的，Foundation不是线程安全的。`
 IOS 中Foundation是不开源的；
 iOS 中RunLoop是开源的，在`CoreFoundation`的开源代码中，可以在这里下载：[RunLoop源码](https://link.jianshu.com?t=http://opensource.apple.com/tarballs/CF/)
-</sub>
 
 ##什么是`RunLoop` ？
 
