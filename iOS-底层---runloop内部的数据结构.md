@@ -1,6 +1,5 @@
 
-
->`RunLoop` 相关的C语言类:
+`RunLoop` 相关的C语言类:
 `CFRunLoopRef`
 `CFRunLoopModeRef`          --> 运行模式
 `CFRunLoopSourceRef`       -- >事件处理: 点击 、PerformSelector(触摸事件)
