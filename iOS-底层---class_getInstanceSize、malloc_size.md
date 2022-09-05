@@ -36,7 +36,7 @@ class_getInstanceSize()执行流程图：
 <img width="601" alt="image" src="https://user-images.githubusercontent.com/18325280/188322021-dfcbb913-9a13-4fbc-9534-4770c54af059.png">
 
 通过lldb命令来输出一个对象的内存表现情况：
-<img width="471" alt="image" src="https://user-images.githubusercontent.com/18325280/188322031-40d8c1c9-351f-4443-b158-b0cf90f6f946.png">
+
 从指令 memory read 0x10331a920 输出的结果可以看出(0x10331a920 ：41 91 6c a9 ff ff 1d 00 00 00 00 00 00 00 00 )从41--00共16个字节其中[41 91 6c a9 ff ff 1d ]是有值得说明已经有数据存在。
 
 列举常见的[lldb指令](https://www.jianshu.com/p/6b6687b7a639)
