@@ -22,7 +22,7 @@ NSLog(@"%d   %d   %d", 'a',  'b',  'c');
 （3）操作的方法不同。队列是先进先出（FIFO），即队列的修改是依先进先出的原则进行的。新来的成员总是加入队尾（不能从中间插入），每次离开的成员总是队列头上（不允许中途离队）。而栈为后进先出（LIFO）,即每次删除（出栈）的总是当前栈中最新的元素，即最后插入（进栈）的元素，而最先插入的被放在栈的底部，要到最后才能删除。
 
 
-#C语言相关
+**C语言相关**
 
 > 什么是字符串常量 ？
 
@@ -83,4 +83,47 @@ f = fileFunc;
 
 >c语言的函数地址如何获得？
 c语言的函数名就是函数地址
+
+>如何计算一个字符串的字节数
+一个字符串的字节数跟编码有关，常见的编码UTF-8、GBK、GBK2312；在不同的编码下字符占的字节数也是不一样的，就拿汉字来说：
+- UTF-8编码 一个汉字或中文标点占`3字节`
+- GBK、GBK2312编码 一个汉字或中文标点占`2字节`
+- emoji表情 在UTF-8、GBK、GBK2312编码中都一样占4字节
+iOS的设备编码基本上都是使用UTF-8编码，所以一个中文是`3字节`
+
+目前现状：
+- 数据库的存储，会使用UTF-8编码
+- 我们在编程时会把一个中文认为是2字节
+
+>如何计算字符串中字符个数
+使用GBK的编码，去判断用户输入的字符个数
+1.获取GBK编码
+2.使用GBK编码作为`cStringUsingEncoding`方法的编译，来获取字符串的`cString`首个字符指针
+3.使用`lengthOfBytesUsingEncoding`获取字节长度，然后遍历 由此计算出所有字符长度
+
+```
+
+    NSString *str = [NSString stringWithFormat:@"我是一个中国人"];
+    NSStringEncoding encoding = CFStringConvertEncodingToNSStringEncoding(kCFStringEncodingGB_18030_2000);
+    NSUInteger length  = 0;
+    
+    char *p = (char*)[str cStringUsingEncoding:encoding];
+    
+    NSUInteger lengthOfBytes = [str lengthOfBytesUsingEncoding:encoding];
+    for (int i = 0; i < lengthOfBytes ; i++) {
+        if(*p){
+            p++;
+            length++;
+        }else {
+            p++;
+        }
+    }
+    
+    NSLog(@"字符串占%lu字节",(unsigned long)length);//字符串占14字节
+    
+```
+
+
+
+
 
