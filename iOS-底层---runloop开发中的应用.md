@@ -1,22 +1,19 @@
 
-#在实际开发中可能会应用到下面场景：
+# 在实际开发中可能会应用到下面场景：
 
 - 控制线程生命周期(线程保活)
 - 解决NSTimer在滑动时停止工作的问题
 - 监控应用卡顿
 - 性能优化
 
-##控制线程生命周期(线程保活)
+## 控制线程生命周期(线程保活)
 
-   AFN 2.0 版本框架中就用到了控制线程生命周期这样的技术，基本逻辑：
-   创建一个子线程，让它一直在内存中不死；在某一刻需要这个子线程做事情就会告诉它去做事，等一会又需要这个子线程干什么就会让它去干；这种情况主要用于频繁需要子线程处理事情的场景下。为了避免频繁的重复创建销毁线程才会这么做 ！
+AFN 2.0 版本框架中就用到了控制线程生命周期这样的技术，基本逻辑：
+创建一个子线程，让它一直在内存中不死；在某一刻需要这个子线程做事情就会告诉它去做事，等一会又需要这个子线程干什么就会让它去干；这种情况主要用于频繁需要子线程处理事情的场景下。为了避免频繁的重复创建销毁线程才会这么做 ！
 
-<sub>
-`注意：`
-</sub>
+注意：
+NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，它专门用于开启一个永不销毁的线程; 但是如果Mode里没有任何`Source0/Source1/Timer/Observer`，RunLoop还是会立刻退出得 ！
 
-><sub>NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，它专门用于开启一个永不销毁的线程; 但是如果Mode里没有任何`Source0/Source1/Timer/Observer`，RunLoop还是会立刻退出得 ！
-</sub>
 
 ```
 [[NSRunLoop currentRunLoop] run];底层是调用runMode:beforeDate:方法，相当于是：
@@ -24,6 +21,7 @@
             [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate distantFuture]];
  }
 ```
+
 <sub>
 调用`CFRunLoopStop(CFRunLoopGetCurrent())`;不能做到真正停止它，这样只能是停止其中一次的执行，因为while 循环条件是1,这表示永远成立根本停不下来。
 所以如果没必要就不要轻易去使用 `[[NSRunLoop currentRunLoop] run] ` ！
