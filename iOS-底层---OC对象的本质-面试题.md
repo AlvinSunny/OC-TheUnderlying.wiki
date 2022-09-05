@@ -15,18 +15,19 @@
 <img width="668" alt="image" src="https://user-images.githubusercontent.com/18325280/188343266-d358e325-6d10-4780-8b1f-8eda82539851.png">
 
 3. 对象isa指针指向哪里？
+
 <1> instance（实例）对象的isa指向其class对象；
-
 <2> class对象的isa指针指向meta-class（元类）对象
-
 <3> meta-class（元类）对象的isa指针指向基类(一般是指NSObject)的meta-class对象
 
 但是被KVO监听的对象除外，因为KVO监听会在运行时生成新的派生类。isa指针指向的是这个派生类
 <img width="570" alt="image" src="https://user-images.githubusercontent.com/18325280/188343307-43d8159e-ba44-4500-9179-6d934e3b0619.png">
+
 4 . isa 指针变量中存储了什么 ？superclass呢 ？
 在arm64架构之前，存储了ISA指针指向对象的内存地址，但是在arm64之后需要在存储地址值加上ISA_MASK 这个值才是指向对象的内存地址。示意图如下
 
 <img width="686" alt="image" src="https://user-images.githubusercontent.com/18325280/188343332-b01989dd-05ac-4210-8907-586a6a5f37ce.png">
+
 跟isa不同，superclass指针是直接指向父类的类对象，superclass指针中存储的内容就是父类的类对象的地址值。
 
 5. 为什么几乎所有的实例对象都有一个isa指针 ？
@@ -41,31 +42,26 @@
  1.Class objc_getClass(const char *aClassName)
 
  1> 传入字符串类名
-
  2> 返回对应的类对象
 
  2.Class object_getClass(id obj)
 
  1> 传入的obj可能是instance对象、class对象、meta-class对象
-
  2> 返回值
 
  a) 如果是instance对象，返回class对象
-
  b) 如果是class对象，返回meta-class对象
-
  c) 如果是meta-class对象，返回NSObject（基类）的meta-class对象
 
  3.- (Class)class、+ (Class)class
 
  1> 返回的就是类对象
-
  - (Class)class { return self->isa;}
-
  + (Class)class { return self; }
 
 6. isa 指针是否绝对安全 ？
 isa 指针不是绝对安全的，原因：isa指针是用来查找实例对象的类对象，类对象的元类对象；如果在运行时修改其isa指针指向一个不相关的类或元类此时就不在安全
+
 7. OC 对象的信息存放哪里 ？
 <1> 成员变量的具体值存放在实例(instance)对象中.
 <2> 对象方法、属性、成员变量、协议信息都是存放在类(class)对象中的.
