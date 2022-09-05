@@ -696,6 +696,7 @@ libdyld.dylib                  0x10cd4dc9d start + 1
 ```
 
 [iOS 底层 - 性能优化之启动和电池能耗](https://www.jianshu.com/p/490a9295ca61)
+
 [iOS 底层 - 性能优化之安装包瘦身(App Thinning)](https://www.jianshu.com/p/39fd51f447ba)
 
 参考文章：
