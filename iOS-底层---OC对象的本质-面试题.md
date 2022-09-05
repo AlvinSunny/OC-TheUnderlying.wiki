@@ -18,7 +18,9 @@
 3. 对象isa指针指向哪里？
 
 <1> instance（实例）对象的isa指向其class对象；
+
 <2> class对象的isa指针指向meta-class（元类）对象
+
 <3> meta-class（元类）对象的isa指针指向基类(一般是指NSObject)的meta-class对象
 
 但是被KVO监听的对象除外，因为KVO监听会在运行时生成新的派生类。isa指针指向的是这个派生类
