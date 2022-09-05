@@ -1,5 +1,4 @@
 
-<sub>
 
 >`RunLoop` 相关的C语言类:
 `CFRunLoopRef`
@@ -19,15 +18,15 @@ struct   __CFRunLoop  {
 }
 ```
 
-##`CFRunLoopMode`
+## `CFRunLoopMode`
 
 `RunLoop`在同一时段内只能并且必须在一种特定的`Mode`下`run`，这个Mode被称为`currentMode`
 如果想更换`currentMode`，需要暂停当前的`loop`，然后重启新的`loop`，这样可以分离开不同的`Source/Timer/Observer`，互不影响
 可以定义自己的mode，但是几乎没有这么做的;
 
 
-##关于CFRunLoopModeRef
-<sub>
+## 关于CFRunLoopModeRef
+
 - `CFRunLoopModeRef`代表`RunLoop`的运行模式
 - 一个RunLoop包含若干个Mode，每个Mode又包含若干个`Source0/Source1/Timer/Observer`
 - RunLoop启动时只能选择其中一个Mode作为`currentMode`
@@ -40,12 +39,11 @@ struct   __CFRunLoop  {
      - `UITrackingRunLoopMode`: 界面跟踪Mode,用于`ScrollView`追踪触摸滑动，保证界面滑动时不受其他Mode影响
      -` kCFRunLoopCommonModes` ：默认包括`kCFRunLoopDefaultMode、UITrackingRunLoopMode `；
 `kCFRunLoopCommonModes`并不是一个真的模式，它只是一个标记，如：被标记的 `Timer `可以在`kCFRunLoopDefaultMode模式和UITrackingRunLoopMode模式`下运行。
-</sub>
-- 基本用不到的Mode：
 
-    - `UIInitializationRunLoopMode` ：私有的mode，App启动的时候的状态，加载出第一个页面后，就转成了Default
-   - `GSEventReceiveRunLoopMode`接受系统事件的内部 Mode，通常用不到
-</sub>
+基本用不到的Mode：
+- `UIInitializationRunLoopMode` ：私有的mode，App启动的时候的状态，加载出第一个页面后，就转成了Default
+- `GSEventReceiveRunLoopMode`接受系统事件的内部 Mode，通常用不到
+
 
 # CFRunLoopMode中各成员的作用
 
@@ -63,13 +61,11 @@ struct   __CFRunLoopMode {
 ```
 ## CFRunLoopSource
 
-<sub>
 `CFRunLoopSource`是RunLoop的数据源抽象类，类似Objective-C中的协议protocol，实现了这个protocol就可以充当RunLoop的数据源（几乎没有这么做的），RunLoop自己定义了两个Source：`Source0`和`Source1`
 
 - Source0: 处理App内部事件; 比如：
       - 屏幕响应UIEvent, CFSocket(套接字)，我们点击屏幕(touchesBegan:withEvent:)就是Source0事件
       - 开发者`主动`实现的线程间通信：`performSelector:onThread:`
-</sub>
 
 ```
 aSelector: 方法名
@@ -92,10 +88,10 @@ modes: 一个字符串数组，它标识允许在其中执行指定选择器的�
 - Source1: 由内核管理，比如: 基于mach_port端口的线程或进程间通信、系统事件捕捉
 事件是通过Source1来捕捉，然后再分发到Source0来处理的
 
-<sub>注意：`mach_port`是iOS系统中进程间通信的一种方式，如果进程1往一个port中发送一个消息，此时进程2监听了这个port，就会拿到这个消息
+注意：`mach_port`是iOS系统中进程间通信的一种方式，如果进程1往一个port中发送一个消息，此时进程2监听了这个port，就会拿到这个消息
 NSPort是对CoreFoundation中的`CFMachPort`和`CFMessagePort`的封装
 来看一下对source事件的定义
-</sub>
+
 ![RunLoop中对于source事件的定义.png](https://upload-images.jianshu.io/upload_images/4068785-afc810e6e3374f7b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 CFRunLoopSource中用union确保这个source要么是source0，要么是source1
@@ -120,14 +116,14 @@ performSelector:withObject:afterDelay:
 ```
 
 ## CFRunLoopObserver
-<sub>
+
 `CFRunLoopObserver`相当于观察者模式的观察者，用来向观察者报告RunLoop当前的状态
 
 - 用于监听RunLoop的状态
 - UI刷新（`BeforeWaiting`）
 - `Autorelease pool`（BeforeWaiting）自动释放池
 `AutoreleasePool`在RunLoop的两次sleep之间对AutoreleasePool进行pop和push，将这次loop中产生的Autorelease对象进行释放
-</sub>
+
 下面是RunLoop中定义的状态:
 
 ```
@@ -143,7 +139,7 @@ typedef CF_OPTIONS(CFOptionFlags, CFRunLoopActivity) {
 };
 ```
 
-###看以下代码：
+**看以下代码**：
 
 ```
 self.view.backgroundColor = [UIColor redColor];
@@ -173,7 +169,6 @@ self.view.backgroundColor = [UIColor redColor];
 
 输出结果：
 
-<sub>
 
 `NSRunLoop`地址 `0x6000018e1fe0 0x6000018e1fe0`
 `CFRunLoop`地址  `0x6000000e4200 0x6000000e4200`
@@ -181,9 +176,8 @@ self.view.backgroundColor = [UIColor redColor];
  很明显可以看出：NSRunLoop的结构中存储着0x6000000e4200，0x6000000e4200就是CFRunLoop的地址；
 - `0x6000000e4200`是真正的runloop
 - `0x6000018e1fe0`代表的是OC对象NSRunLoop的地址
-</sub>
 
-##RunLoop监听状态监听逻辑
+## RunLoop监听状态监听逻辑
 
 ```
 // 创建Observer
