@@ -20,7 +20,6 @@ int main(int argc, char * argv[]) {
 
 ![执行过程@2x.png](https://upload-images.jianshu.io/upload_images/4068785-19a2f74efcfcb89d.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-<sub>
 
 - `RunLoop`通知监听器说：唉那谁！我要进入`Loop`做事情了哦，你小心点
 - (进入`Loop`之后)通知监听器说：唉胖妞，`Timers`有东西啊，我待会要处理一下了哟 ! 你做好准备
@@ -39,4 +38,3 @@ int main(int argc, char * argv[]) {
 
 注意：`主线程的RunLoop只有在程序真正关闭时才会结束 ！`
 
-</sub>
