@@ -8,7 +8,7 @@
 Class objc_allocateClassPair(Class superclass, const char *name, size_t extraBytes)
 ```
 
-- 注册一个类（<sub>`要在类注册之前动态添加成员变量,因为成员变量信息在内存中是只读的，注册成功后不能更改；但方法是可以随时添加`</sub>）
+- 注册一个类（`要在类注册之前动态添加成员变量,因为成员变量信息在内存中是只读的，注册成功后不能更改；但方法是可以随时添加`）
 ```
 void objc_registerClassPair(Class cls)
  ```
