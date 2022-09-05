@@ -9,7 +9,7 @@
 - SingleThreadScheduledExecutor（单一定时线程池）
 - ForkJoinPool （孕妇线程池）
 
-## FixedThreadPool（有限线程数的线程池）[#](https://www.cnblogs.com/Mateo-dengmin/p/15840710.html#fixedthreadpool%E6%9C%89%E9%99%90%E7%BA%BF%E7%A8%8B%E6%95%B0%E7%9A%84%E7%BA%BF%E7%A8%8B%E6%B1%A0)
+## FixedThreadPool（有限线程数的线程池）
 
 FixedThreadPool线程池的特点是他的核心线程数和最大线程数是一样的，你可以把它看作成是一个固定线程数的线程池，因为他不会去将超出线程数的线程缓存到队列中，如果超出线程数了，就会按线程拒绝策略来执行。可以看下面的示例代码
 
