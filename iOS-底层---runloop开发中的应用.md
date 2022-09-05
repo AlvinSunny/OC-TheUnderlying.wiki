@@ -5,6 +5,7 @@
 - 解决NSTimer在滑动时停止工作的问题
 - 监控应用卡顿
 - 性能优化
+- 加载图片时监听runloop的状态在kCFRunLoopDefaultMode时返回下载好的图片，减轻UITrackingRunLoopMode时的渲染压力
 
 ## 控制线程生命周期(线程保活)
 
