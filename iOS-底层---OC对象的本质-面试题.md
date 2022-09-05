@@ -11,6 +11,7 @@
 
 注意
 不同的数据类型所分配的内存大小是不同的，比如一个指针分配的空间是8个字节，一个基本数据类型分配的空间是4个字节。下面提供一张一览表：
+
 <img width="668" alt="image" src="https://user-images.githubusercontent.com/18325280/188343266-d358e325-6d10-4780-8b1f-8eda82539851.png">
 
 3. 对象isa指针指向哪里？
@@ -69,6 +70,7 @@ isa 指针不是绝对安全的，原因：isa指针是用来查找实例对象�
 <1> 成员变量的具体值存放在实例(instance)对象中.
 <2> 对象方法、属性、成员变量、协议信息都是存放在类(class)对象中的.
 <3> 类方法存放在元类(meta-class)对象中
+
 <img width="653" alt="image" src="https://user-images.githubusercontent.com/18325280/188343901-c1ecca50-b8e7-40dd-b0f4-72e63693d339.png">
 
 
