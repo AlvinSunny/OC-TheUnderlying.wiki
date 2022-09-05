@@ -122,15 +122,10 @@ objc[1363]: ##############
 Program ended with exit code: 0
 ```
 
->release和autorelease的区别 ？
+> release和autorelease的区别 ？
 
-<sub>
 - `release`：在使用完对象后调用
-- `autorelease`: 
-      在初始化的时候调用，
-一个对象被`autorelease`，则该`对象内存地址`将被追加到当前任务的`AutoreleasePool`(自动释放池)里，通过`AutoreleasePoolPage对象`来管理,在合适的时机释放
-      `AutoreleasePool`并没有单独的结构，而是由若干个`AutoreleasePoolPage`以`双向链表`的形式组合而成（分别对应结构中的`parent`指针和`child`指针）
-
+- `autorelease`: 在初始化的时候调用，一个对象被`autorelease`，则该`对象内存地址`将被追加到当前任务的`AutoreleasePool`(自动释放池)里，通过`AutoreleasePoolPage对象`来管理,在合适的时机释放`AutoreleasePool`并没有单独的结构，而是由若干个`AutoreleasePoolPage`以`双向链表`的形式组合而成（分别对应结构中的`parent`指针和`child`指针）
 
 > ARC环境声明OC对象可以用assign来修饰吗 ？为什么？
 
@@ -140,7 +135,6 @@ Program ended with exit code: 0
 - `assign`: 多用来修饰基本数据类型
 
 小小知识点：[指针](https://www.jianshu.com/p/a1514a420606)
-
 
 注意：这里的内存管理 `范围` 是 `OC对象` ，至于基本数据类型如：`int `、`float`不在范围之内；
 
