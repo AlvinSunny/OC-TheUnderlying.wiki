@@ -53,8 +53,10 @@ __NSStackBlock__  类型的 block 是存放在栈段的，栈的内存是由系�
 
 ![QQ20200306-225622@2x.png](https://upload-images.jianshu.io/upload_images/4068785-bfd9df18a25121ca.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-##注意
-__NSGlobalBlock__类型调用copy是没有意义的，因为这种类型的block 不访问任何的外部变量；
+>注意
+
+__NSGlobalBlock__类型调用copy是没有意义的，因为这种类型的block不访问任何的auto变量；
+
 __NSMallocBlock__[调用copy](https://www.jianshu.com/p/e18790aaa24f)还是在堆段的只不过引用计数器会加一；
 
 ![QQ20200306-230238@2x.png](https://upload-images.jianshu.io/upload_images/4068785-c3e4b41bba2b2659.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
