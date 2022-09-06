@@ -16,33 +16,33 @@ apple推荐的category使用场景：
 
 其他的使用场景
 
-\bullet 模拟多继承（另外可以模拟多继承的还有protocol）
+- 模拟多继承（另外可以模拟多继承的还有protocol）
 
-\bullet 把framework的私有方法公开
+- 把framework的私有方法公开
 
 优点：
 
-\bullet 可以减少单个文件的体积
+- 可以减少单个文件的体积
 
-\bullet 可以把不同的功能组织到不同的category里
+- 可以把不同的功能组织到不同的category里
 
-\bullet 可以由多个开发者共同完成一个类
+- 可以由多个开发者共同完成一个类
 
-\bullet 可以按需加载想要的category
+- 可以按需加载想要的category
 
-\bullet 声明私有方法
+- 声明私有方法
 
 apple 的SDK中就大面积的使用了category这一特性。比如UIKit中的UIView。apple把不同的功能API进行了分类，这些分类包括UIViewGeometry、UIViewHierarchy、UIViewRendering等。
 
 category特点
 
-\bullet category只能给某个已有的类扩充方法，不能扩充成员变量。（成员变量不是属性这点要注意）
+- category只能给某个已有的类扩充方法，不能扩充成员变量。（成员变量不是属性这点要注意）
 
-\bullet category中也可以添加属性，只不过@property只会生成setter和getter的声明，不会生成setter和getter的实现以及成员变量。
+- category中也可以添加属性，只不过@property只会生成setter和getter的声明，不会生成setter和getter的实现以及成员变量。
 
-\bullet 如果category中的方法和类中原有方法同名，运行时会优先调用category中的方法。也就是，开发中尽量保证不要让分类中的方法和原有类中的方法名相同。避免出现这种情况的解决方案是给分类的方法名统一添加前缀。比如category_。
+- 如果category中的方法和类中原有方法同名，运行时会优先调用category中的方法。也就是，开发中尽量保证不要让分类中的方法和原有类中的方法名相同。避免出现这种情况的解决方案是给分类的方法名统一添加前缀。比如category_。
 
-\bullet 如果多个category中存在同名的方法，运行时到底调用哪个方法由编译器决定，最后一个参与编译的方法会被调用。
+- 如果多个category中存在同名的方法，运行时到底调用哪个方法由编译器决定，最后一个参与编译的方法会被调用。
 
 
 > Cateogry-底层结构
