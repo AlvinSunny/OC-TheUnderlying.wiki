@@ -56,6 +56,7 @@ dispatch_barrier_async:  异步栅栏函数, 注意栅栏函数必须自己创�
 - dipatch_queue(DISPATCH_QUEUE_SERIAL) 串行队列
 - dipatch_semaphore 信号量, 当信号量大于0时 减一执行任务 执行完任务在加一, 当信号量等于0时就等待  dispatch_semaphore_wait
 - dispatch_group 组队列:
+
  dispatch_group_enter 用于添加对应任务组中的未执行完毕的任务,执行一次 未执行完毕的任务书加一,当未执行任务书为0的时候 才会来到
  dispatch_group_enter/dispatch_group_leave的真正用法 设置GCD任务依赖
  dispatch_group_wait 或 dispatch_group_notify: 等待队列组任务完成 会阻塞当前线程 当任务组执行完毕后才会解除阻塞
@@ -64,7 +65,8 @@ dispatch_barrier_async:  异步栅栏函数, 注意栅栏函数必须自己创�
 3.解决手段上的注意点
 
 栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
-osspinlock 已经不在安全会引起优先级反转 建议在合适的场景替换为os_unfair_lock
+
+osspinlock 已经不在安全 会引起优先级反转,建议在合适的场景替换为os_unfair_lock
 
 ![加锁@2x.png](https://upload-images.jianshu.io/upload_images/4068785-8a30e40651f186f5.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
