@@ -129,6 +129,9 @@ ViewController2 - dealloc
 
 ```
 
+>控制器未关联的Nib，重写loadView方法`实现了`[super loadView],push该控制器时会走正常的生命周期方法 但依然显示黑屏
+
+
 >控制器未关联的Nib，重写`loadView`方法未实现`[super loadView]`且在 `viewDidLoad 中使用了self.view`, 这会引起系统无数次重复调用loadView 直至`程序崩溃` Thread 1: `EXC_BAD_ACCESS (code=2, address=0x7ff7b3f4aff8)`, 因为要使用view有不给控制器设置view, 这就会造成系统不断的尝试通过loadView获取view
 
 ```
