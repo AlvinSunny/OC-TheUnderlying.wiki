@@ -17,15 +17,20 @@
 ![线程的生命周期@2x.png](https://upload-images.jianshu.io/upload_images/4068785-d6a4bd5fcd52f184.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 线程各个状态下线程所处的位置：
+
 新建状态：在内存中，但不在可调度池
+
 就绪状态：在可调度池中，可以执行任务
+
 运行状态：在可调度池中，正在执行任务
+
 阻塞状态：被移出可调度池，在内存中，不能执行任务
+
 死亡状态：被释放
 
-##什么是主线程？
+## 什么是主线程？
 
-当一个程序启动时，就有一个进程被操作系统（OS）创建，与此同时一个线程也立刻运行，该线程通常叫做程序的主线程（Main Thread），因为它是程序开始时就执行的。主线程是负责执行main函数的线程；主线程中几乎所有的事情都是交给runloop去做，比如UI界面刷新、点击事件的处理、performSelector等需要Runloop,但是像简单的普通代码：NSLog输出、变量定义等是不需要Runloop参与的；
+当一个程序启动时，就有一个进程被操作系统(OS)创建，与此同时一个线程也立刻运行，该线程通常叫做程序的主线程（Main Thread），因为它是程序开始时就执行的。主线程是负责执行main函数的线程；主线程中几乎所有的事情都是交给runloop去做，比如UI界面刷新、点击事件的处理、performSelector等需要Runloop,但是像简单的普通代码：NSLog输出、变量定义等是不需要Runloop参与的；
 
 ```
 int main(int argc, char * argv[]) {
@@ -42,13 +47,18 @@ int main(int argc, char * argv[]) {
 - 具有多线程能力的计算机因有硬件支持而能够在同一时间执行多于一个线程，进而提升整体处理性能。具有这种能力的系统包括对称多处理机、多核心处理器以及芯片级多处理（`Chip-level multithreading`）或同时多线程（`Simultaneous multithreading`）处理器。在一个程序中，这些独立运行的程序片段叫作“线程”（`Thread`），利用它编程的概念就叫作“多线程处理（`Multithreading`）”。
 - 多线程的调度原理可以认为是：时间片轮转调度算法,每个线程都会分配一个时间片然后大家轮着做任务，多线程执行时会快速切换时间片来完成多线程任务的执行；其实操作系统对进程、线程都是按照这种调度逻辑实现的。
 
-
-##IOS中常见的多线程方案
+## iOS中常见的多线程方案
 
 ![多线程方案@2x.png](https://upload-images.jianshu.io/upload_images/4068785-d2b5883b7e2bf3e7.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 - mach pthread: 极少用来开启多线程，但在高精度的定时会用到 mach_wait_until()
-- pthread:    一套通用跨平台API，开发中几乎不怎么使用开启多线程 ；但线程同步技术中会用到pthread_mutex、读写安全方案会用到pthread_rwlock；
-- NSThread: 是对pthread的OC封装, 是一个OC对象，简单易用，可直接操作线程对象。
+
+- pthread:一套通用跨平台API，开发中几乎不怎么使用开启多线程 ；但线程同步技术中会用到pthread_mutex、读写安全方案会用到pthread_rwlock
+
+- NSThread: 是对pthread的OC封装, 是一个OC对象，简单易用，可直接操作线程对象
+
 - GCD: 旨在替代NSThread等多线程技术，充分利用设备的多核效率高，且可以保证线程安全。是一套C语言的API
+
 - NSOperation: 基于GCD的OC封装，比GCD多了些实用功能，比如：添加依赖
+
+
