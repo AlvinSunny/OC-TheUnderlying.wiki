@@ -5,6 +5,8 @@
 
 > 关于atomic
 
+atomic使用的是spinlock_t锁，从名字可以看出是自旋锁。源码追踪到spinlock_t是mutex_tt类，内部使用os_unfair_lock非公平锁，并在加锁时对其进行设置`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN`可选项 可以是互斥锁也可以是自旋锁实际使用由系统自行处理
+
 - 给属性加上atomic修饰，可以保证属性的setter和getter都是原子性操作，即可以保证setter和getter内部是线程同步(加锁、解锁 -- PropertyLock)的。
 - 它并不能保证使用属性的过程是线程安全的。比如多条线程同时访问这个属性就不能保证线程安全
 - ios 开发中不推荐使用，因为频繁的加锁解锁太消耗性能；mac开发中使用较多。
@@ -29,9 +31,13 @@ class mutex_tt : nocopy_t {
  public:
     void lock() {
         lockdebug_mutex_lock(this);
-
+        //老版本objc4-781.2 
         os_unfair_lock_lock_with_options_inline
             (&mLock, OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION);
+        //新版本objc4-818.2 这里支持互斥锁和自旋锁，也就是说这是可选项
+        uint32_t opts = OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN;
+        os_unfair_lock_lock_with_options_inline
+            (&mLock, (os_unfair_lock_options_t)opts);
     }
 
     void unlock() {
@@ -107,3 +113,33 @@ id objc_getProperty(id self, SEL _cmd, ptrdiff_t offset, BOOL atomic) {
     return objc_autoreleaseReturnValue(value);
 }
 ```
+
+### 新版本objc4-818.2中对os_unfair_lock的可选项做了调整，这里支持互斥锁和自旋锁 
+
+<img width="889" alt="image" src="https://user-images.githubusercontent.com/18325280/188656862-b61f4974-b4de-4ac9-9fc8-786bf395a8b9.png">
+
+```uint32_t opts = OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN;```
+
+关于`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION和OS_UNFAIR_LOCK_ADAPTIVE_SPIN`的定义在官方源码 [libplatform/libplatform-254.80.2/private/os/lock_private.h](https://opensource.apple.com/source/libplatform/libplatform-254.80.2/private/os/lock_private.h.auto.html)
+
+源码英文解释：
+
+This flag informs the runtime that the specified lock is used for data  synchronization and that the lock owner is always able to make progress  toward releasing the lock without the help of another thread in the same process. This hint will cause the workqueue subsystem to not create new  threads to offset for threads waiting for the lock. 
+   
+  When this flag is used, the code running under the critical section should  be well known and under your control  (Generally it should not call into  framework code). 
+
+ This flag allows for the kernel to use adaptive spinning when the holder  of the lock is currently on core. This should only be used for locks  where the protected critical section is always extremely short.
+
+中文对照：
+
+OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION:
+
+该标志通知运行时，指定的锁用于数据同步，锁所有者总是能够在不需要同一进程中其他线程的帮助下释放锁。这个提示将导致工作队列子系统不创建新线程来偏移等待锁的线程。当使用该标志时，运行在临界区下的代码应该是众所周知的，并且在你的控制下(通常它不应该调用框架代码)。
+
+OS_UNFAIR_LOCK_ADAPTIVE_SPIN:
+
+该标志允许内核在锁的持有者处于核心位置时使用自适应旋转。这应该只用于受保护的临界区总是非常短的锁。
+
+
+
+
