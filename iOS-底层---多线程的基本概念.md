@@ -53,10 +53,7 @@ int main(int argc, char * argv[]) {
 
 - mach pthread: 极少用来开启多线程，但在高精度的定时会用到 mach_wait_until()
 
-- pthread:一套通用跨平台API，开发中几乎不怎么使用开启多线程 ；但线程同步技术中会用到pthread_mutex、读写安全方案会用到pthread_rwlock
-pthread系列（POSIX Threads）
-
-pthread是POSIX的线程标准，定义了创建和操纵线程的一套API。pthread支持跨平台，在unix，linux，windows，ios等系统下都支持。
+- pthread:一套通用跨平台API，开发中几乎不怎么使用开启多线程,但线程同步技术中会用到pthread_mutex、读写安全方案会用到pthread_rwlock; pthread是POSIX的线程标准，定义了创建和操纵线程的一套API。pthread支持跨平台，在unix，linux，windows，ios等系统下都支持。
 注：POSIX指可移植操作系统接口（Portable Operating System Interface），是IEEE为要在各种UNIX操作系统上运行软件，而定义API的一系列互相关联的标准的总称。😄😄 🎉 [pthread源码地址](https://opensource.apple.com/source/libpthread/)
 
 - NSThread: 是对pthread的OC封装, 是一个OC对象，简单易用，可直接操作线程对象
