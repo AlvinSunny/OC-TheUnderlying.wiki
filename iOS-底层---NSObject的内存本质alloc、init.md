@@ -5,12 +5,14 @@
 
 关于 alloc  和 init
 alloc 方法非常的常见，每创建一个对象都离不开这个方法；那么它都做了什么呢 ？
-当一个类调用 alloc 方法后，系统会为这个类在堆区域(heap)中分配一片内存空间，并且初始化出来一个实例对象（instance）。 
+当一个类调用 alloc 方法后，系统会为这个类在堆区域(heap)中分配一片内存空间，并且初始化出来一个实例对象（instance）。
+ 
 <img width="690" alt="image" src="https://user-images.githubusercontent.com/18325280/188321395-fdf6e7b5-27d4-4e81-8b86-471ea7862a08.png">
 
 注：所有的Objective-C对象都是分配在heap的，这个过程中最小分配16个字节出来，最大分配 256 个字节出来。 在OC最典型的内存分配与初始化就是这样的，如：NSObject*obj=[[NSObject alloc]init]; 但是如果需要更大的内存系统会换一种分配内存的方式进行分配。目前的这种方式可以认为是 nano_malloc
 
 那么其他的分配方式是什么呢 ？
+
 <img width="502" alt="image" src="https://user-images.githubusercontent.com/18325280/188321408-96a6bb6c-84e3-4e69-af99-0c37805ca419.png">
 
 alloc 方法的底层实现是怎样的呢 ？
@@ -22,7 +24,9 @@ alloc 方法的底层实现是怎样的呢 ？
 cls ->instanceSize : 获取cls成员需要的内存大小。
 
 <img width="695" alt="image" src="https://user-images.githubusercontent.com/18325280/188321430-459e5d0e-472d-4ae1-bea1-287490819046.png">
+
 calloc() : 由系统分配实际的内存空间，完整流程图：
+
 <img width="947" alt="image" src="https://user-images.githubusercontent.com/18325280/188321511-2617bf35-124e-4146-92e0-253d30d91610.png">
 
 栈(stack [stæk])的空间由操作系统进行分配，分配发生在连续的内存块上，向低内存地址堆扩展的。
@@ -36,7 +40,9 @@ init 方法直接返回self，并没有做任何处理。
 <img width="641" alt="image" src="https://user-images.githubusercontent.com/18325280/188321562-ee6b50fc-1d79-452f-b064-807779d22a54.png">
 
 + (instancetype)new 方法
+
 <img width="687" alt="image" src="https://user-images.githubusercontent.com/18325280/188321550-aeac34bb-d47a-4110-b986-2ccb0e60fdf4.png">
+
 new方法本质上是一个对象初始化器，底层直接调用 callAlloc获得初始化成功的对象再执行init方法; 可以直接认为new方法就是[[类 alloc]init] 的简写
 
 是否所有的OC对象初始化都需要调用init方法 ？
