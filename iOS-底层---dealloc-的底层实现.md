@@ -87,13 +87,63 @@ dealloc的作用就是释放当前接收器占用的内存空间，同C++中的�
 
 > 开发者重写dealloc后可以做什么，不可以做什么?
 
+
 - 可以做：
-1.从 NotificationCenter removeObserver、removeKVO, 有些非ARC管理的比如CFRelease, 有些需要流关闭，用了RAC持有disposable对象的可以dispose,这些都是比较常见的。还有一些会 removeGestureRecognizer, addToRunLoop 的removeFromRunLoop, dispatch_release掉自己持有的queue, 不过这些可能不是必要
+
+1.从NotificationCenter removeObserver、removeKVO
+
+2.非ARC管理的比如CFRelease, 有些需要流关闭，用了RAC持有disposable对象的可以dispose,这些都是比较常见的
+
+3.removeGestureRecognizer, addToRunLoop 的removeFromRunLoop, dispatch_release掉自己持有的queue, 不过这些可能不是必要
 
 - 不可以做：
-1 . 不要调用[super dealloc],实际上想调用也调用不了。。。 ARC编译器会自动调用，写了会直接报错程序无法运行；
-2. 不要使用点语法，建议使用_property 进行存取。因为点语法会触发setter 、getter方法，如果这些方法被重写，实现了一些不知道的操作，可能会涉及或者触发一些不应该在dealloc阶段做的事情比如对属性做了KVO监听
+
+1.不要调用[super dealloc],实际上想调用也调用不了。。。 ARC编译器会自动调用，写了会直接报错程序无法运行
+
+2.不要使用点语法，建议使用_property 进行存取。因为点语法会触发setter 、getter方法，如果这些方法被重写，实现了一些不知道的操作，可能会涉及或者触发一些不应该在dealloc阶段做的事情比如对属性做了KVO监听
+
+3.不要对self或self的成员变量/属性设置或声明弱引用，比如__weak self,设置self.tableView.delegate = self会导致崩溃；因为设置或声明弱引用会调用`weak_register_no_lock`方法, weak_register_no_lock方法中会判断self是否处于deallocating中，是就会触发_objc_fatal的断言从而崩溃
+
+相关源码
+```
+id  weak_register_no_lock(weak_table_t *weak_table, id referent_id, 
+                      id *referrer_id, WeakRegisterDeallocatingOptions deallocatingOptions) {
+
+    objc_object *referent = (objc_object *)referent_id;
+    objc_object **referrer = (objc_object **)referrer_id;
+
+    if (referent->isTaggedPointerOrNil()) return referent_id;
+
+    // ensure that the referenced object is viable
+    if (deallocatingOptions == ReturnNilIfDeallocating ||
+        deallocatingOptions == CrashIfDeallocating) {
+        bool deallocating;
+        if (!referent->ISA()->hasCustomRR()) {
+            deallocating = referent->rootIsDeallocating();
+        }else {
+            deallocating =
+            ! (*allowsWeakReference)(referent, @selector(allowsWeakReference));
+        }
+
+        if (deallocating) {
+            //正在释放
+            if (deallocatingOptions == CrashIfDeallocating) {
+                _objc_fatal("Cannot form weak reference to instance (%p) of "
+                            "class %s. It is possible that this object was "
+                            "over-released, or is in the process of deallocation.",
+                            (void*)referent, object_getClassName((id)referent));
+            } else {
+                return nil;
+            }
+        }
+    }
+
+    return referent_id;
+}
+
+```
 
 `dealloc方法暴露出来的目的就是为了让开发者来处理对象实例变量以外的资源`
 
 dealloc注意点：[为什么不能在init和dealloc函数中使用accessor方法](https://www.jianshu.com/p/a70884157bf6)
+
