@@ -9,9 +9,9 @@
 
 - `pthread_rwlock`：读写锁
 - `dispatch_barrier_async`：异步栅栏(`[zhà lan]`)调用
-    - dispatch_barrier_async 函数的作用与barrier的意思相同,在进程管理中起到一个栅栏的作用,它等待所有位于barrier函数之前的操作执行完毕后执行,并且在barrier函数执行之后,barrier函数之后的操作才会得到执行
-    - 这个函数传入的并发队列`必须`是自己通过dispatch_queue_cretate创建的
-    - 如果传入的是一个串行或是一个全局的并发队列，那这个函数便等同于dispatch_async函数的效果,就失去了barrier的意义
+- dispatch_barrier_async 函数的作用与barrier的意思相同,在进程管理中起到一个栅栏的作用,它等待所有位于barrier函数之前的操作执行完毕后执行,并且在barrier函数执行之后,barrier函数之后的操作才会得到执行
+- 这个函数传入的并发队列`必须`是自己通过dispatch_queue_cretate创建的
+- 如果传入的是一个串行或是一个全局的并发队列，那这个函数便等同于dispatch_async函数的效果,就失去了barrier的意义
 
 
 这样的实现方案类似于后端实现`I/O`的经典方案`Reactor`和`Proactor`
