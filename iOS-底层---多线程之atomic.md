@@ -1,11 +1,6 @@
 
-**atom:  原子，不可再分割的单位**
 
-**atomic:  原子操作**
-
-**nonatomic： 非原子操作**
-
-> 关于atomic
+**关于atomic**
 
 atomic使用的是spinlock_t锁，从名字可以看出是自旋锁。源码追踪到spinlock_t是mutex_tt类，内部使用os_unfair_lock非公平锁，并在加锁时对其进行设置`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN`可选项 可以是互斥锁也可以是自旋锁实际使用由系统自行处理
 
