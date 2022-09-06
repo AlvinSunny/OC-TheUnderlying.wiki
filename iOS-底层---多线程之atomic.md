@@ -43,6 +43,7 @@ self.i = value;
 ```
 
 - `atomic`也无法保证数据容器类型的线程安全，比如NSMutableArray的addObject方法
+- `atomic`修饰基本数据类型比如int或float是直接使用的修改指针的方式,不会调用reallySetProperty函数(处理OC对象使用); 所以基本数据类型使用atomic或nonatomic没区别
 
 > 为什么使用nonatomic
 
@@ -170,6 +171,63 @@ OS_UNFAIR_LOCK_ADAPTIVE_SPIN:
 
 该标志允许内核在锁的持有者处于核心位置时使用自适应旋转。这应该只用于受保护的临界区总是非常短的锁。
 
+**面试题:**
+
+以下代码运行结果是什么 ？
+
+```
+@property (nonatomic, copy) NSString *name;
+
+dispatch_queue_t queue = dispatch_queue_create("jjjj", DISPATCH_QUEUE_CONCURRENT);
+//    dispatch_get_global_queue(0, 0)
+    for (NSInteger i = 0; i < 103330; i++) {
+          dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            NSLog(@"%@",[NSThread currentThread]);
+            // 会崩溃，objc_release方法调用野指针 EXC_BAD_ACCESS
+            self.name = [NSString stringWithFormat:@"name:%ld", i];
+           // nonatomic 没有加同步锁，所以在一个线程release了，又在另一个线程release，就造成多次release
+           // atomic 可以避免这种现象
+      
+        });
+
+     }
+
+```
+
+第二段代码
+
+```
+    @property (atomic, strong) NSMutableArray *list;
+
+    dispatch_queue_t queue = dispatch_queue_create("kkklll", DISPATCH_QUEUE_CONCURRENT);
+    self.list = [NSMutableArray array];
+    for (NSInteger i = 0; i < 103330; i++) {
+        dispatch_async(queue, ^{
+            //原因: addObject这个操作不是线程安全的
+            [self.list addObject:[NSString stringWithFormat:@"name%ld",(long)i]];
+        });
+     }
+
+```
+
+第三段代码
+
+```
+    
+    @property (atomic, assign) int count;
+    dispatch_queue_t queue = dispatch_queue_create("kkklll", DISPATCH_QUEUE_CONCURRENT);
+    for (NSInteger i = 0; i < 103330; i++) {
+        dispatch_async(queue, ^{
+            
+            //self.count++ 等价于 int tmp = self.count + 1; self.count = tmp;
+            //atomic能保证self.count = tmp 这个赋值操作线程安全, 但不能保证int tmp = self.count + 1 线程安全,可能执行多次int tmp = self.count + 1;才执行一次self.count = tmp;
+            
+            self.count++;
+        });
+     }
+
+
+```
 
 
 
