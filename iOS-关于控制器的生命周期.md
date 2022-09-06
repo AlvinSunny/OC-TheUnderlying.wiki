@@ -2,15 +2,25 @@
 ### 控制器相关
 
 1> `initWithCoder:(NSCoder *)aDecoder ` : 如果使用storyboard或者xib
+
 2> `loadView` :  加载view
+
 3> `viewDidLoad` : view加载完毕
+
 4> `viewWillAppear:` : 控制器的view将要显示
+
 5>`viewWillLayoutSubviews` : 控制器的view将要布局子控件
+
 6> `viewDidLayoutSubviews` : 控制器的view布局子控件完成
+
 7> `viewDidAppear: ` : 控制器的view完全显示
+
 8> `viewWillDisappear:`  控制器的view即将消失
+
 9> `viewDidDisappear:` : 控制器的view完全消失
+
 10> `didReceiveMemoryWarning`: 程序发出内存警告，系统会询问控制器有view吗？ 如果有且不在window上就销毁，执行`viewWillUnLoad`对view进行一次release 此时view就为nil,然后调用`viewDidUnLoad` 一般还会再这个方法里将一些不需要的属性清空
+
 11> `dealloc` : 控制器引用计数为0
 
 ###控制器跳转
