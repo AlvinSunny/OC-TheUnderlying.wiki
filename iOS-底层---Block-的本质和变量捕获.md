@@ -7,7 +7,9 @@ block是封装一段代码实现（也可以理解为一种闭包），在合适
 ## block 的本质是什么 ?
 block 本质上是一个OC 对象，它的内部有个isa指针；
 block 是封装了函数调用以及函数调用环境的OC对象；
-##block的继承关系是什么❓
+
+## block的继承关系是什么❓
+
 ```
 void (^block1)(void) = ^{
     NSLog(@"block1");
