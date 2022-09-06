@@ -3,9 +3,13 @@
 > `strong`、`copy`、`weak`、`assign`
 
 strong修饰的对象是强引用，该指针指向的对象引用计数会加1
+
 copy修饰的对象一般为不可变数据类型，可以保证修改副本对象不影响原对象
+
 weak修饰的对象时弱引用，该指针指向的对象引用计数不会加1
+
 assign修饰基本数据类型如Int、CGRect、NSInteger、CGFloat、CGSize、CGSize、CGPoint等
+
 assign不用来修饰OC是因为其不安全，不能指向的对象销毁时把指针置空；而被weak可以
 
 > `nonatomic`、`atomic`
