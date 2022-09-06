@@ -13,9 +13,13 @@ assign修饰基本数据类型如Int、CGRect、NSInteger、CGFloat、CGSize、C
 assign不用来修饰OC是因为其不安全，不能指向的对象销毁时把指针置空；而被weak可以
 
 > `nonatomic`、`atomic`
+
 nonatomic：非原子性，不会对赋值和取值过程加锁
+
 atomic：原子性，会对赋值和取值过程加锁
+
 atomic加锁逻辑自iOS10之后从自旋锁变为互斥锁；
+
 atomic加锁原理：创建一个PropertyLocks(锁缓存池)，通过传入标识(self+偏移地址)锁定唯一属性的方式做到setter和getter方法同时只能有一个进行，保证安全
 
 > @synthesize 和 @dynamic的区别
