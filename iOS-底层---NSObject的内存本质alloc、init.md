@@ -7,6 +7,7 @@
 alloc 方法非常的常见，每创建一个对象都离不开这个方法；那么它都做了什么呢 ？
 当一个类调用 alloc 方法后，系统会为这个类在堆区域(heap)中分配一片内存空间，并且初始化出来一个实例对象（instance）。 
 <img width="690" alt="image" src="https://user-images.githubusercontent.com/18325280/188321395-fdf6e7b5-27d4-4e81-8b86-471ea7862a08.png">
+
 注：所有的Objective-C对象都是分配在heap的，这个过程中最小分配16个字节出来，最大分配 256 个字节出来。 在OC最典型的内存分配与初始化就是这样的，如：NSObject*obj=[[NSObject alloc]init]; 但是如果需要更大的内存系统会换一种分配内存的方式进行分配。目前的这种方式可以认为是 nano_malloc
 
 那么其他的分配方式是什么呢 ？
