@@ -149,9 +149,8 @@ id objc_getProperty(id self, SEL _cmd, ptrdiff_t offset, BOOL atomic) {
 
 <img width="889" alt="image" src="https://user-images.githubusercontent.com/18325280/188656862-b61f4974-b4de-4ac9-9fc8-786bf395a8b9.png">
 
-```uint32_t opts = OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN;```
 
-关于`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION和OS_UNFAIR_LOCK_ADAPTIVE_SPIN`的定义在官方源码 [lock_private文件中](https://opensource.apple.com/source/libplatform/libplatform-254.80.2/private/os/lock_private.h.auto.html)
+关于`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION 和 OS_UNFAIR_LOCK_ADAPTIVE_SPIN`的定义在官方源码 [lock_private文件中](https://opensource.apple.com/source/libplatform/libplatform-254.80.2/private/os/lock_private.h.auto.html)
 
 源码英文解释：
 
