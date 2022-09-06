@@ -200,3 +200,14 @@ NSThread *thread = [[NSThread alloc] initWithTarget:self selector:@selector(test
 ```
 
 NSInvocation我是在消息转发机制中认识的，所以这种方法类似于消息转发机制中的最后一层，多了创建NSInvocation对象的开销。而且本质上还是就NSArray进行转发。
+
+
+> performSelector:onThread:withObject: waitUntilDone: 为什么会产生内存泄漏 ？
+
+<img width="837" alt="image" src="https://user-images.githubusercontent.com/18325280/188701908-3fa66c1f-2e96-4de5-a387-fec909737780.png">
+
+其根本原因是: 不应该在线程已经释放且runloop停止工作时在添加任务到runloopinfo数组中，所以解决办法就是添加前先判断线程是否可用、是否被取消了,可以正常使用再执行performSelector:onThread:
+
+<img width="836" alt="image" src="https://user-images.githubusercontent.com/18325280/188702026-9bc10b52-7be0-47ec-8bca-3e245f0853a6.png">
+
+
