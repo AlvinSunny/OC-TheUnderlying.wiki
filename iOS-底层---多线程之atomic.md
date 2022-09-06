@@ -151,7 +151,7 @@ id objc_getProperty(id self, SEL _cmd, ptrdiff_t offset, BOOL atomic) {
 
 ```uint32_t opts = OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION | OS_UNFAIR_LOCK_ADAPTIVE_SPIN;```
 
-关于`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION和OS_UNFAIR_LOCK_ADAPTIVE_SPIN`的定义在官方源码 [libplatform/libplatform-254.80.2/private/os/lock_private.h](https://opensource.apple.com/source/libplatform/libplatform-254.80.2/private/os/lock_private.h.auto.html)
+关于`OS_UNFAIR_LOCK_DATA_SYNCHRONIZATION和OS_UNFAIR_LOCK_ADAPTIVE_SPIN`的定义在官方源码 [lock_private文件中](https://opensource.apple.com/source/libplatform/libplatform-254.80.2/private/os/lock_private.h.auto.html)
 
 源码英文解释：
 
