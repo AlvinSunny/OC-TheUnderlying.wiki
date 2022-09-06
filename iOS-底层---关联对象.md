@@ -17,11 +17,13 @@
 
 ![QQ20200302-153058@2x.png](https://upload-images.jianshu.io/upload_images/4068785-5b19a18fec806dc2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-##关联对象的底层实现原理
-#####实现关联对象技术的核心对象
+**关联对象的底层实现原理**
+>实现关联对象技术的核心对象
+
 ![QQ20200303-231638@2x.png](https://upload-images.jianshu.io/upload_images/4068785-a7cec35283d04cc9.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-###源码解读
+***源码解读***
+
 >AssociationsManager  关联对象管理器单例 ：管理一个哈希表
 ```
 // class AssociationsManager manages a lock / hash table singleton pair.
@@ -44,21 +46,27 @@ public:
     }
 };
 ```
+
 >AssociationsHashMap
+
 ```
-// [DisguisedPtr](https://www.jianshu.com/p/cce56659791b)<[objc_object](https://www.jianshu.com/p/a423bdefd507)>  ：相当于字典中的 key  这个 key 的值是指向被关联对象的isa的指针的地址值 
-// ObjectAssociationMap ：        相当于字典中的value 
+// DisguisedPtr：相当于字典中的 key，这个 key的值是指向被关联对象的isa的指针的地址值 
+// ObjectAssociationMap ：相当于字典中的value 
 
 typedef DenseMap<DisguisedPtr<objc_object>, ObjectAssociationMap> AssociationsHashMap;
 
 ```
+
 >ObjectAssociationMap
+
 ```
 //  const void *  ：相当于字典中的 key
 //  ObjcAssociation :相当于字典中的value 
 typedef DenseMap<const void *, ObjcAssociation> ObjectAssociationMap;
 ```
+
 >ObjcAssociation
+
 ```
 class ObjcAssociation {
     uintptr_t _policy; //策略
@@ -114,7 +122,7 @@ public:
 };
 ```
 
-#####实现关联对象技术的核心API
+***实现关联对象技术的核心API***
 ```
 //objc-runtime.mm
 /**********************************************************************
@@ -130,11 +138,11 @@ static void _base_objc_setAssociatedObject(id object, const void *key, id value,
 {
   _object_set_associative_reference(object, key, value, policy);
 }
+
 /**
  定义 SetAssocHook
  ChainedHookFunction 用于线程安全的链式钩子函数的存储
  objc_hook_setAssociatedObject 帮助objc_setAssociatedObject()的钩子的函数类型
- 
  */
 static ChainedHookFunction<objc_hook_setAssociatedObject> SetAssocHook{_base_objc_setAssociatedObject};
 
@@ -146,10 +154,10 @@ void objc_setHook_setAssociatedObject(objc_hook_setAssociatedObject _Nonnull new
 设置关联对象
 void objc_setAssociatedObject
 (
-id object,             被关联的对象
+id object,        被关联的对象
 const void *key,  关联key
-id value,               对应的值
-objc_AssociationPolicy policy    关联策略
+id value,         对应的值
+objc_AssociationPolicy policy 关联策略
 )
 {
     SetAssocHook.get()(object, key, value, policy);
@@ -163,7 +171,7 @@ void objc_removeAssociatedObjects(id object)
 }
 ```
 
-## 1. objc_setAssociatedObject 方法的实现又做了一层封装，核心实现为 _object_set_associative_reference
+> 1. objc_setAssociatedObject 方法的实现又做了一层封装，核心实现为 _object_set_associative_reference
 
 ```
 void _object_set_associative_reference(id object, const void *key, id value, uintptr_t policy)
@@ -220,14 +228,17 @@ void _object_set_associative_reference(id object, const void *key, id value, uin
     association.releaseHeldValue();
 }
 ```
+
 _object_set_associative_reference 方法的实现非常长，这里就分段来探索吧。
+
 ```
 // This code used to work when nil was passed for object and key. Some code
 // probably relies on that to not crash. Check and handle it explicitly.
 // rdar://problem/44094390
  if (!object && !value) return;
 ```
->根据注释我们可以知道，当传入的 object 和 key 同时为 nil 的时候，直接返回。这样的处理是为了避免传入空值时而导致崩溃。
+
+>根据注释我们可以知道，当传入的object和key同时为nil的时候，直接返回。这样的处理是为了避免传入空值时而导致崩溃。
 
 ```
 // objc-references.mm
@@ -239,7 +250,8 @@ bool forbidsAssociatedObjects() {
     return (data()->flags & RW_FORBIDS_ASSOCIATED_OBJECTS);
 }
 ```
->判断要进行关联的对象是否禁用掉了关键引用，这里是通过对象的 isa 的 rw 的flags 属性与上一个宏 RW_FORBIDS_ASSOCIATED_OBJECTS 来判断的。
+
+>判断要进行关联的对象是否禁用掉了关键引用，这里是通过对象的isa的class_rw_t的flags 属性与上一个宏 RW_FORBIDS_ASSOCIATED_OBJECTS 来判断的。
 
 ```
     DisguisedPtr<objc_object> disguised{(objc_object *)object};
@@ -247,6 +259,7 @@ bool forbidsAssociatedObjects() {
     // retain the new value (if any) outside the lock. 在加锁之前保留新值(如果有)。
     association.acquireValue();
 ```
+
 >初始化 DisguisedPtr <objc_object>, ObjcAssociation ; 调用acquireValue() 获得 value 
 
 ```
@@ -291,9 +304,10 @@ bool forbidsAssociatedObjects() {
     association.releaseHeldValue();
 }
 ```
+
 >释放旧的值(在锁之外)。
 
-##2.objc_getAssociatedObject
+***2.objc_getAssociatedObject***
 
 ```
 id objc_getAssociatedObject(id object, const void *key)
@@ -301,7 +315,9 @@ id objc_getAssociatedObject(id object, const void *key)
     return _object_get_associative_reference(object, key);
 }
 ```
+
 >可以看到，跟 objc_setAssociatedObject 一样，objc_getAssociatedObject 这里又包裹了一层，其实现为 _object_get_associative_reference，而这个方法相比于上一节的 _object_set_associative_reference 要简单一些，我们就直接贴出完整的代码
+
 ```
 id _object_get_associative_reference(id object, const void *key)
 {
@@ -324,16 +340,15 @@ id _object_get_associative_reference(id object, const void *key)
     return association.autoreleaseReturnedValue();
 }
 ```
->1.先初始化一个空的 value，以及一个策略为 OBJC_ASSOCIATION_ASSIGN 的 policy
-2.初始化一个 AssociationsManager 关联对象管理类，接着拿到 AssociationsHashMap 对象，这个对象在 AssociationsManager 底层是静态的
-3.然后以 DISGUISE(object) 按位取反之后的结果为键去查询 AssociationsHashMap
-4.如果在 AssociationsHashMap 中扎到了，接着以 key 为键去 ObjectAssociationMap 中查询 ObjcAssociation
-如果在 ObjectAssociationMap 中查询到了 ObjcAssociation，则把值和策略赋值给方法入口声明的两个临时变量，然后判断获取到的关联对象的策略是否为 OBJC_ASSOCIATION_GETTER_RETAIN，如果是的话，需要对关联值进行 retain 操作
-5.最后判断如果关联值是否存在且策略为 OBJC_ASSOCIATION_GETTER_AUTORELEASE，是的话就需要调用 objc_autorelease 来释放关联值
-6.最后返回关联值
 
+- 1.先初始化一个空的value，以及一个策略为 OBJC_ASSOCIATION_ASSIGN 的 policy
+- 2.初始化一个 AssociationsManager 关联对象管理类，接着拿到AssociationsHashMap对象，这个对象在AssociationsManager底层是静态的
+- 3.然后以 DISGUISE(object)按位取反之后的结果为键去查询 AssociationsHashMap
+- 4.如果在 AssociationsHashMap 中查到了，接着以 key 为键去 ObjectAssociationMap 中查询 ObjcAssociation,如果在 ObjectAssociationMap 中查询到了 ObjcAssociation，则把值和策略赋值给方法入口声明的两个临时变量，然后判断获取到的关联对象的策略是否为 OBJC_ASSOCIATION_GETTER_RETAIN，如果是的话，需要对关联值进行 retain 操作
+- 5.最后判断如果关联值是否存在且策略为 OBJC_ASSOCIATION_GETTER_AUTORELEASE，是的话就需要调用 objc_autorelease 来释放关联值
+- 6.最后返回关联值
 
-##3. objc_removeAssociatedObjects
+***3. objc_removeAssociatedObjects***
 
 objc_removeAssociatedObjects 是用来删除被关联对象的所有关联
 
@@ -364,9 +379,11 @@ _object_remove_assocations(id object)
 }
 ```
 
->1. 找到传入关联对象的AssociationsHashMap 调用erase() 函数檫除关联值； 2. 调用releaseHeldValue()把关联对象从关联管理类中释放
+- 找到传入关联对象的AssociationsHashMap 调用erase() 函数檫除关联值； 
+- 调用releaseHeldValue()把关联对象从关联管理类中释放
 
-##总结
+
+**总结**
 
 runtime 全局维护一个 AssociationsManager 管理类存储了一个静态的哈希表 AssociationsHashMap，这个哈希表存储的是以对象ISA指针运算后的值为键，以该对象所有的关联对象为值，而对象所有的关联对象又是以 ObjectAssociationMap 来存储的；
 ObjectAssociationMap 存储结构为 key 为键，ObjcAssociation 为值；
@@ -375,5 +392,57 @@ ObjectAssociationMap 存储结构为 key 为键，ObjcAssociation 为值；
 
 注意：
 
-关联对象技术可以间接的实现为不能添加成员变量的类添加属性，但是  weak  修饰的属性是不能够使用关联对象技术的。因为系统在设计之初就没有设定weak相关的策略。
- 
+- 关联对象技术可以间接的实现为不能添加成员变量的类添加属性，但是weak修饰的属性是不能够使用关联对象技术的。因为系统在设计之初就没有设定weak相关的策略。
+- 对象禁用掉了关键引用，就无法添加关联对象了
+
+面试题:
+为什么关联对象没有weak策略 ？
+
+从策略设定分析:策略给出了基本数据类型和强指针属性相关的关联政策，基本数据类型的内存释放由系统管理，强指针的释放在ARC环境也不需要程序员管理；weak虽然同样不需要程序员管理但是确实由全局的sidetables集中管理的，如果支持了weak那是不是要在两个地方处理weak 当weak指针指向的对象释放的时候，很明显底层的dealloc没有这样的逻辑
+
+如何自己模拟实现一个weak关联策略?
+
+可以考虑用OBJC_ASSOCIATION_ASSIGN的策略来实现weak,但是assign不会在对象释放后自动置为nil 所以需要手动实现这个逻辑
+
+```
+/// 设置关联对象不支持weak的方式
+/// @param object 宿主对象
+/// @param key 关联key
+/// @param value 关联的对象
+extern void objc_setWeakAssociatedObject(id _Nonnull object, const void * _Nonnull key, id _Nullable value);
+
+void objc_setWeakAssociatedObject(id _Nonnull object, const void * _Nonnull key, id _Nullable value) {
+    if (value) {
+        //__weak typeof(object) weakObj = object;
+        //给对象添加的释放方法回调 hc_doSthWhenDeallocWithBlock
+        [value hc_doSthWhenDeallocWithBlock:^(NSObject *__unsafe_unretained  _Nonnull target) {
+            objc_setAssociatedObject(object, key, nil, OBJC_ASSOCIATION_ASSIGN); // clear association
+        }];
+    }
+    objc_setAssociatedObject(object, key, value, OBJC_ASSOCIATION_ASSIGN); // call system imp
+}
+```
+
+这里实现细节就是在关联对象释放的时候，调用objc_setAssociatedObject(object, key, nil, OBJC_ASSOCIATION_ASSIGN)这样就把宿主对象的该key的关联对象清除了，外部读这个key的关联对象就是nil
+
+测试：
+
+```
+- (void)testWeakCase {
+    // 如果关联对象也支持weak这种特性就好了，关联的对象释放了，自动置空，宿主对象再次获取拿到的是个nil
+    static char kTestWeakKey;
+    {
+        {
+            UILabel *associatedLabel = [UILabel new];
+            objc_setWeakAssociatedObject(self, &kTestWeakKey, associatedLabel);
+            //objc_setAssociatedObject(self, &kTestWeakKey, associatedLabel, OBJC_ASSOCIATION_ASSIGN);
+            //objc_setAssociatedObject(self, &kTestWeakKey, nil, OBJC_ASSOCIATION_ASSIGN);
+        }
+        UILabel *label = objc_getAssociatedObject(self, &kTestWeakKey);
+        NSLog(@"label = %@", label); // 输出结果：null 符合预期
+    }
+}
+```
+
+
+
