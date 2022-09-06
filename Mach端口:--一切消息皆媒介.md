@@ -266,7 +266,6 @@ struct processor {
 
 ###5.3 处理器集
 
-<sub>
 处理器集就是一个或多个processor_t的分组，也被称为pset。pset通常维护三个队列：
 
 - `active_queue`：用于保存当前正在执行线程的CPU。
@@ -274,7 +273,7 @@ struct processor {
 - `pset_runq`：保存了在这个集合中的所有CPU上执行的线程。
 
 `processor_set`的定义如下：
-</sub>
+
 
 ```
 struct processor_set {
