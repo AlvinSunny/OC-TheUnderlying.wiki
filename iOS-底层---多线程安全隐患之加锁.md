@@ -27,15 +27,25 @@
 > 性能从高到低排序
 
 os_unfair_lock                                                互斥锁
+
 OSSpinLock                                                    自旋锁
+
 dispatch_semaphore                                            信号量 
+
 pthread_mutex                                                 互斥锁
+
 dispatch_queue(DISPATCH_QUEUE_SERIAL)                         串行队列
+
 NSLock                                                        普通(互斥)锁
+
 NSCondition                                                   条件锁
+
 pthread_mutex(recursive)                                      递归锁
+
 NSRecursiveLock                                               递归锁
+
 NSConditionLock                                               条件锁
+
 @synchronized                                                 递归锁
 
 
