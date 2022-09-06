@@ -17,19 +17,33 @@
 ![线程的生命周期.png](https://upload-images.jianshu.io/upload_images/4068785-ccacb9e7ba40d366.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 线程各个状态下线程所处的位置：
+
 `新建状态`：线程被创建 在内存中，但不在可调度池
+
 `就绪状态`：线程对象调用 start 函数 将线程加入可调度线程池, 等待CPU的调用; 即调用start函数并不会立即执行,进入就绪状态后 需要等待CPU调度
+
 `运行状态`：CPU负责调度线程池中线程执行任务, 在线程执行完成之前 , 其状态可能会在就绪和运行之间来回切换,这个变化是由CPU负责,开发人员不能干预
+
 `阻塞状态`：当满足某个预定条件时 阻塞线程执行(比如: 同步锁/sleep()), 当进入sleep时线程会再次进入就绪状态 ; 
+
 NSThread的休眠: 
+
 sleepUntilDate: 阻塞当前线程,直到指定的时间为止 即休眠到指定时间
+
 sleepForTimeInterval: 在给定的时间间隔内休眠 , 即指定休眠时长
-同步锁: @synchronized(self);
+
+同步锁: @synchronized(self)
+
 `死亡状态`：
+
 正常死亡: 线程执行完毕
+
 非正常死亡: 当满足某个条件后,在线程内部(或者主线程)终止执行(调用exit) 或异常崩溃
+
 线程的exit和cancel :
+
 `exit`:  强行终止线程,  后续的所有代码都不会执行; 很有可能引起数据错乱
+
 `cancel` : 取消当前线程,但不能取消正在执行的线程
 
 ### 线程池原理
@@ -39,12 +53,15 @@ sleepForTimeInterval: 在给定的时间间隔内休眠 , 即指定休眠时长
 第一步: 判断核心线程池是否都在执行任务
 返回NO ,创建新线程去执行任务
 返回YES ,进入第二步
+
 第二步: 判断线程池工作队列是否已经饱和
 返回NO, 将任务存储到工作队列,等待CPU调度
 返回YES,进入第三步
+
 第三步:判断线程池中的线程是否都处于执行状态
 返回NO,安排可调度线程池中空闲的线程去执行任务
 返回YES,进入第四步
+
 第四步:交给饱和策略去执行,主要有四种(在iOS中并没有找到以下4种策略)
 AbortPolicy: 直接抛出`RejectedExcutionExeception`异常来阻止系统正常运行
 CallerRunsPolicy: 将任务退回到调度者
@@ -63,8 +80,10 @@ int main(int argc, char * argv[]) {
 }
 ```
 
-###线程间通信
+### 线程间通信
+
 在Thread Programming Guide文档中,提及线程进通讯有以下几种方式
+
 ![Table 1-3 Communication mechanisms .png](https://upload-images.jianshu.io/upload_images/4068785-d9a7b8658ebd4ff3.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 - `直接消息传递`: 通过`performSelector:onThread:`的一些列方法可以实现由某一线程之指定在另外的线程上执行任务; 因为任务的执行上下文是目标线程,这种方式发送消息将会自动的被序列化
@@ -77,7 +96,9 @@ int main(int argc, char * argv[]) {
 
 
 #### 线程的优先级越高是不是意味着任务执行的越快 ?
+
 并不是的,线程执行的快慢受两方面影响:
+
 - 任务的复杂度/CPU调度情况
 - 优先级(priority) 线程的优先级(threadPriority) 
 - `QoS`（quality of service）意指服务质量
@@ -109,8 +130,9 @@ XNU 内核的[源码](https://github.com/apple-oss-distributions/xnu/blob/e77767
 [不改一行业务代码，飞书 iOS 低端机启动优化实践](https://mp.weixin.qq.com/s/KQJ5QXHdhwHRN65KdD45qA)
 
 #### 一条线程占多大内存空间 ? 
-在iOS中主线程占1MB   子线程占512KB ？？？？
-还是代码测试一下吧 ！！
+
+在iOS中主线程占1MB 子线程占512KB ？？？？还是代码测试一下吧 ！！
+
 ```
 //子线程内存大小
 - (void) getstacksize {
@@ -149,13 +171,12 @@ XNU 内核的[源码](https://github.com/apple-oss-distributions/xnu/blob/e77767
 
 ```
 
-总结：线程默认给的是512KB的内存， 可以通过`pthread_attr_setstacksize` 设置线程的内存
-`pthread_attr_getstacksize` 查询线程内存
-OC可以通过NSThread的setStackSize来设置
+总结：线程默认给的是512KB的内存，可以通过`pthread_attr_setstacksize` 设置线程的内存, `pthread_attr_getstacksize` 查询线程内存; OC可以通过NSThread的setStackSize来设置
 
 #### 线程的调度方式是什么 ?
 
 先说下`时间片`
+
 - 时间片是分时操作系统分配给每个正在运行的进程微观上的一段CPU时间，时间片的大小对系统的性能影响很大。
 如果时间片足够大，以至于所有进程都能在一个时间片内执行完毕，则时间片轮转调度算法就退化为先来先服务调度算发。如果时间片很小，那么处理机将在进程间过于频繁切换，使处理机的开销增大，而真正用于处理用户作业的时间将减少，因此时间片的大小应选择适当。
 
@@ -179,9 +200,11 @@ OC可以通过NSThread的setStackSize来设置
 -  `多级反馈队列调度算法`
 
 #### 线程池有几种 ?
+
 [线程池](https://baike.baidu.com/item/线程池/4745661?fr=aladdin) 是一种多线程处理形式(或模式)，处理过程中将任务添加到队列，然后在创建线程后自动启动这些任务
 
 一般线程池由部分组成：
+
 - `线程池管理器` : 用于创建并管理线程池
 - `工作线程`：线程池中的线程
 - `任务接口`：每个任务必须实现的接口，用于工作线程调度其运行
@@ -200,6 +223,7 @@ OC中的线程池管理器: `NSConnection` 是用于管理不同线程中的对�
 如何选择interrupt和boolean标志位去停止线程？interrupt()和boolean标志位的原理是一致的。除非是用到了系统方法时(如:sleep) 或者 使用阻塞队列发生阻塞，使用interrupt()；否则，建议使用boolean标志位，性能更优，毕竟interrupt有一定的开销
 
 这道题想考察什么? 
+
 考察要点 :
 - 是否对线程的用法有了解；是否对线程的exit方法有了解(初级)
 - 是否对线程exit过程中存在的问题有认识；是否熟悉interrupt[中断](https://so.csdn.net/so/search?q=%E4%B8%AD%E6%96%AD&spm=1001.2101.3001.7020)的用法(中级)
@@ -214,6 +238,7 @@ OC中的线程池管理器: `NSConnection` 是用于管理不同线程中的对�
 - 应该避免调用此方法，因为它不会给您的线程一个机会来清理它在执行期间分配的任何资源。
 
 线程安全方案： 
+
 - 对访问过程加锁
 - 用线程同步技术
 附: [多线程安全方案](https://www.jianshu.com/p/92075bdc6dc4)
