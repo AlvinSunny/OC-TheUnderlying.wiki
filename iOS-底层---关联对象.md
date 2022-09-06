@@ -385,7 +385,7 @@ _object_remove_assocations(id object)
 
 **总结**
 
-runtime 全局维护一个 AssociationsManager 管理类存储了一个静态的哈希表 AssociationsHashMap，这个哈希表存储的是以对象ISA指针运算后的值为键，以该对象所有的关联对象为值，而对象所有的关联对象又是以 ObjectAssociationMap 来存储的；
+runtime 全局维护一个 AssociationsManager 管理类存储了一个静态的哈希表 AssociationsHashMap，这个哈希表存储的是以object为键，以该对象所有的关联对象为值，而对象所有的关联对象又是以 ObjectAssociationMap 来存储的；
 ObjectAssociationMap 存储结构为 key 为键，ObjcAssociation 为值；
 快速判断一个对象是否存在关联对象，可以直接取对象 isa 的 has_assoc；
 
