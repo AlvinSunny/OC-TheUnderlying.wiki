@@ -19,7 +19,52 @@
 解决办法：
 
 - 采用线程同步技术(同步：协同步调，按预定的先后次序进行)
-- 常见的线程同步技术是：加锁
+- 常见的线程同步技术是：1.对访问过程加锁 2.线程同步策略
+
+>iOS可以用的锁
+
+- OSSpinLock: 自旋锁 是一个高级锁 有任务就执行任务 没有任务就进入忙等状态, 多用于处理预计等待锁的时间很短且临界区竞争少的场景 缺点会引起优先级反转导致死锁 目前已不太安全
+
+- os_unfair_lock: 互斥锁 用来替换osspinlock的  是一个低级锁 有任务就处理 没任务就休眠等待
+
+- pthread_mutex: 互斥锁
+
+- pthread_mutex:(condition): 条件锁
+
+- pthread_mutex(recersive):  递归锁
+
+- NSLock: 对phtread_mutex普通锁的OC封装
+
+- NSCondition: 对pthread_mutex条件锁的封装 ,可以用于生产者消费者模式
+
+- NSCoditionLock: 对NSCondition条件锁的进一步封装 ,多了可以设定条件的能力
+
+- NSRecersiveLock:对pthread_mutex(recersive)递归锁的OC封装
+
+这几个OC的锁可以设置尝试加锁的等待时间, 等待时间内锁被放开就可以进行加锁了返回YES  没有被放开就加锁失败 返回NO
+
+- @synchronized: 对pthread_mutex(recersive) 递归锁的封装
+
+- 读写锁:
+
+pthread_rw_lock  pthread_re_lock, 多读单写
+
+dispatch_barrier_async:  异步栅栏函数, 注意栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
+
+>线程同步策略
+
+- dipatch_queue(DISPATCH_QUEUE_SERIAL) 串行队列
+- dipatch_semaphore 信号量, 当信号量大于0时 减一执行任务 执行完任务在加一, 当信号量等于0时就等待  dispatch_semaphore_wait
+- dispatch_group 组队列:
+ dispatch_group_enter 用于添加对应任务组中的未执行完毕的任务,执行一次 未执行完毕的任务书加一,当未执行任务书为0的时候 才会来到
+ dispatch_group_enter/dispatch_group_leave的真正用法 设置GCD任务依赖
+ dispatch_group_wait 或 dispatch_group_notify: 等待队列组任务完成 会阻塞当前线程 当任务组执行完毕后才会解除阻塞
+ dispatch_group_notify: 用于监控未执行任务数 当未执行任务归0后 执行其block内部的任务
+
+3.解决手段上的注意点
+
+栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
+osspinlock 已经不在安全会引起优先级反转 建议在合适的场景替换为os_unfair_lock
 
 ![加锁@2x.png](https://upload-images.jianshu.io/upload_images/4068785-8a30e40651f186f5.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
