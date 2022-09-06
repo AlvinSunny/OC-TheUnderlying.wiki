@@ -13,14 +13,21 @@
 }
 ```
 2.  如果block是在堆空间
+
 1> 会调用block内部的copy函数
+
 2> copy函数内部会调用_Block_object_assign函数
+
 3> _Block_object_assign函数会根据auto变量的修饰符(__strong、__weak 、__unsafe_unretained)做出相应的操作，形成强引用(retain)或者弱引用
 
 3. 如果block从堆空间移除
+
 1>会调用block内部的dispose函数
+
 2>dispose函数内部会调用_Blocl_object_dispose函数
+
 3> _Blocl_object_dispose函数会自动释放(引用计数器减一)引用的auto变量(类似于release)
+
 
 ```
 // Runtime copy/destroy helper functions (from Block_private.h)
