@@ -71,7 +71,7 @@ ViewController2 - viewDidAppear    显示视图完成
 重写该方法以自定义控制器view ,自定义实现不应该再调用父类的该方法
 
 坑点：
-1. 控制器未关联的Nib，重写loadView方法未实现[super loadView] ，push该控制器时会出现多次反复调用loadView 、viewDidLoad 后 直接来到viewDidAppear 后面的生命周期方法不会走了 显示黑屏
+>控制器未关联的Nib，重写loadView方法未实现[super loadView] ，push该控制器时会出现多次反复调用loadView 、viewDidLoad 后 直接来到viewDidAppear 后面的生命周期方法不会走了 显示黑屏
 
 ```
 - (void)loadView {
@@ -88,7 +88,7 @@ ViewController2 - viewDidAppear    显示视图完成
     NSLog(@"ViewController2 - viewDidAppear");
 }
 
-打印结果
+push进来的打印结果: 
 ViewController2 - loadView
 ViewController2 - viewDidLoad
 ViewController2 - loadView
@@ -107,9 +107,29 @@ ViewController2 - loadView
 ViewController2 - viewDidLoad
 ViewController2 - viewDidAppear
 
+pop出去的打印结果: 
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - viewWillDisappear
+ViewController1 - viewWillAppear
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - loadView
+ViewController2 - viewDidLoad
+ViewController2 - viewDidDisappear
+ViewController1 - viewDidAppear
+ViewController2 - dealloc
+
+
 ```
 
-2.  控制器未关联的Nib，重写`loadView`方法未实现`[super loadView]`且在 `viewDidLoad 中使用了self.view`, 这会引起系统无数次重复调用loadView 直至`程序崩溃` Thread 1: `EXC_BAD_ACCESS (code=2, address=0x7ff7b3f4aff8)`, 因为要使用view有不给控制器设置view, 这就会造成系统不断的尝试通过loadView获取view
+>控制器未关联的Nib，重写`loadView`方法未实现`[super loadView]`且在 `viewDidLoad 中使用了self.view`, 这会引起系统无数次重复调用loadView 直至`程序崩溃` Thread 1: `EXC_BAD_ACCESS (code=2, address=0x7ff7b3f4aff8)`, 因为要使用view有不给控制器设置view, 这就会造成系统不断的尝试通过loadView获取view
 
 ```
 ViewController2 - loadView
