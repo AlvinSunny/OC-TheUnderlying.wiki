@@ -63,9 +63,13 @@ sleepForTimeInterval: 在给定的时间间隔内休眠 , 即指定休眠时长
 返回YES,进入第四步
 
 第四步:交给饱和策略去执行,主要有四种(在iOS中并没有找到以下4种策略)
+
 AbortPolicy: 直接抛出`RejectedExcutionExeception`异常来阻止系统正常运行
+
 CallerRunsPolicy: 将任务退回到调度者
+
 DisOldestPolicy: 丢掉等待最久的任务
+
 DisCardPolicy: 直接丢弃任务
 
 #### 什么是主线程？
