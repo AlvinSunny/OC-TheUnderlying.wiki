@@ -199,7 +199,7 @@ __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__(msg);
         });
 
 ```
-<sub>
+
 - 关于 `__CFRunLoopServiceMachPort` 线程休眠
 
  ```
@@ -216,14 +216,13 @@ static Boolean __CFRunLoopServiceMachPort(mach_port_name_t port, mach_msg_header
 >如何做到的呢 ？
 
 在源码中可以看到是调用内核层面的API-->mach_msg()函数实现；
+
 操作系统提供的API按层级换分会有很多种：
 
-- 应用层面API:   这个层面的API是给开发者编写程序使用的，比如：编写UI界面、发送通知、发网络请求等
-- 内核层面API：这种层面的API通常情况下是不会开放给开发者调用的，这很危险；
-</sub>
+- 应用层面API: 这个层面的API是给开发者编写程序使用的，比如：编写UI界面、发送通知、发网络请求等
+- 内核层面API: 这种层面的API通常情况下是不会开放给开发者调用的，这很危险；
+
 图解：
 
 ![休眠原理@2x.png](https://upload-images.jianshu.io/upload_images/4068785-e90e13f1fefa7236.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-```
-```
