@@ -61,6 +61,7 @@ dispatch_barrier_async:  异步栅栏函数, 注意栅栏函数必须自己创�
  dispatch_group_enter/dispatch_group_leave的真正用法 设置GCD任务依赖
  dispatch_group_wait 或 dispatch_group_notify: 等待队列组任务完成 会阻塞当前线程 当任务组执行完毕后才会解除阻塞
  dispatch_group_notify: 用于监控未执行任务数 当未执行任务归0后 执行其block内部的任务
+- NSOperation设置依赖
 
 3.解决手段上的注意点
 
