@@ -189,9 +189,9 @@ static Boolean __CFRunLoopDoBlocks(CFRunLoopRef rl, CFRunLoopModeRef rlm) { // C
 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__(msg);
 ```
 
-<sub>
+
 `GCD`的执行逻辑一般是不依赖于RunLoop,只有少数情况会交给RunLoop处理；比如：`异步子线程回到主线程刷新UI` 、dispatch_after()；这样的操作才会交给RunLoop处理
-</sub>
+
 ```
         // 回到主线程去刷新UI界面
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -202,7 +202,7 @@ __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__(msg);
 
 - 关于 `__CFRunLoopServiceMachPort` 线程休眠
 
- ```
+```
 static Boolean __CFRunLoopServiceMachPort(mach_port_name_t port, mach_msg_header_t **buffer, size_t buffer_size, mach_port_t *livePort, mach_msg_timeout_t timeout, voucher_mach_msg_state_t *voucherState, voucher_t *voucherCopy) {
    //真正处理__CFRunLoopServiceMachPort的函数调用
  ret = mach_msg(msg, MACH_RCV_MSG|(voucherState ? MACH_RCV_VOUCHER : 0)|MACH_RCV_LARGE|((TIMEOUT_INFINITY != timeout) ? MACH_RCV_TIMEOUT : 0)|MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0)|MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AV), 0, msg->msgh_size, port, timeout, MACH_PORT_NULL);
