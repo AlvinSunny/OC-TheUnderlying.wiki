@@ -23,17 +23,18 @@ NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，�
  }
 ```
 
-<sub>
+
 调用`CFRunLoopStop(CFRunLoopGetCurrent())`;不能做到真正停止它，这样只能是停止其中一次的执行，因为while 循环条件是1,这表示永远成立根本停不下来。
 所以如果没必要就不要轻易去使用 `[[NSRunLoop currentRunLoop] run] ` ！
-</sub>
+
 
 > 线程保活封装实现
 
 [C语言实现线程保活](https://www.jianshu.com/p/1349263f0a2c)
+
 [OC实现线程保活](https://www.jianshu.com/p/3b02124f1bc1)
 
-<sub>`知识点`</sub>
+`知识点`
 
  ```
 /**
@@ -60,6 +61,7 @@ NSRunLoop的run方法(`[[NSRunLoop currentRunLoop] run]`)是无法停止的，�
 ## 监控应用卡顿
 
 ## 性能优化
+
 [iOS 底层 - 性能优化之CPU、GPU](https://www.jianshu.com/p/f370f5825bfa)
 
 [iOS 底层 - 性能优化之启动和电池能耗](https://www.jianshu.com/p/490a9295ca61)
