@@ -402,18 +402,19 @@ XYHHEHEHE的元类和XYHHEHEHE类对象肯定不是同一对象，所以返回NO
 - 为什么self.name变成了ViewController等其他内容
  
 问题1 解读
-<sub>
+
 cls指针指向XYHPerson类对象，cls指针内部就存储着XYHPerson类对象的地址值
 void *obj 指向cls指针地址，obj指针内部就存储着cls的地址值
 `obj -- > cls -- > [XYHPerson class]`
-</sub>
+
 通过一段代码来对比分析：
+
 ```
 XYHPerson   *person = [XYHPerson alloc]init];
 ```
-<sub>
+
 `person --> isa -- >  [XYHPerson class]`
-</sub>
+
 
 对比可以看出题中代码逻辑和上面这段代码一样最终都访问的是XYHPerson类对象
 所以print方法可以被调用成功
@@ -440,10 +441,10 @@ Class isa;
 NSString *_name;
 }
 ```
-<sub>
+
 从XYHPerson的底层结构可以看出_name是位于isa指针前面的8个字节中，而栈空间存储的数据是连续的；就是说读取的会是isa之前的8字节中的数据；
 利用ojb指针找到XYHPerson的这块内存，从跳过前面的8字节找到8~16字节中的数据;汇编代码的逻辑就是找到cls挑8个字节找到高8个字节中存储的数据. 栈空间访问是通过地址值访问；这时就会变成访问cls前面的那8个字节的数据，在viewDidLoad方法内存中`test`字符串就位于cls高8字节的位置，所以输出的是“hello word”；
-</sub>
+
 
 ![QQ20200404-121202@2x.png](https://upload-images.jianshu.io/upload_images/4068785-aee4c4f1fa32b239.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -451,11 +452,10 @@ NSString *_name;
 
 会输出 `my name is <ViewController: 0x7fbe9705320 >`
 
-<sub>
 
 因为viewDidLoad方法内部调用了 `[super viewDidLoad]`
 其结构是
-</sub>
+
 
 ```
 objc_msgSendSuper({
@@ -492,6 +492,7 @@ objc_super结构体变量中有两个成员，按照栈空间的分配规则self
 # 三、RunLoop
 
 >1. 讲讲 RunLoop，项目中有用到吗？
+
 - `RunLoop`顾名思义就是运行循环，是在程序运行中循环做一些事情；
 - iOS系统中有两个关于Runloop的对象：`NSRunLoop` 和 `CFRunLoopRef`
 `NSRunloop`是Foundation框架提供的，是对CoreFoundation框架提供的`CFRunloopRef`的封装。
@@ -525,9 +526,8 @@ objc_super结构体变量中有两个成员，按照栈空间的分配规则self
 
 >4. `timer` 与 `runloop` 的关系？
 
-<sub>
 Runloop的创建需要设定运行模式`CFRunLoopMode`，在运行模式的数据结构中有一个`_timers`成员，_timers成员中就保存着定时器事件；而定时器事件的实现由runloop的API--->` __CFRunLoopDoTimer()`中的`__CFRUNLOOP_IS_CALLING_OUT_TO_A_TIMER_CALLBACK_FUNCTION__()`函数实现
-</sub>
+
 
 >5.程序中添加每3秒响应一次的`NSTimer`，当拖动tableview时timer可能无法响应要怎么解决？
 
@@ -747,11 +747,11 @@ GCD的队列类型可以分为：串行队列和并发队列；
 }
 
 ```
-<sub>
+
 输出结果1，程序直接`crach`；崩溃在`performSelector:onThread:withObject:waitUntilDone`方法
+
 原因：
 - 执行到`[thread start]`，start会做两件事：1. 开启新线程，2. 执行`block`中的任务; 执行完毕会马上退出, 此时`thread`已经执行结束自动退出了，再让`thread`做事情肯定会报：`target thread exited while waiting for the perform`(在等待执行时退出目标线程)；
-</sub>
 
 - 如何才能执行到test中的方法 ？
 
@@ -779,7 +779,7 @@ GCD的队列类型可以分为：串行队列和并发队列；
 
 >1. 使用`CADisplayLink`、`NSTimer`有什么注意点？
 
-<sub>
+
 `CADisplayLink：` 保证调用频率和屏幕的刷帧频率一致，60FPS(帧每秒)
 
 ###内存管理方面：
@@ -854,9 +854,6 @@ self.link = [CADisplayLink displayLinkWithTarget:[XYHProxy proxyWithTarget:self]
 
 NSTimer在加入RunLoop时mode设置应为`kCFRunLoopCommonModes`或`NSRunLoopCommonMode`；且CADisplayLink、NSTimer依赖于RunLoop，如果RunLoop的任务过于繁重，可能会导致NSTimer不准时；若想定时更加精准可以考虑使用GCD的`dispatch_source`
 
-</sub>
-
-
 >2. 介绍下内存的几大区域
 
 ![内存布局.png](https://upload-images.jianshu.io/upload_images/4068785-f229aeef735d4d1d.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
@@ -868,14 +865,16 @@ NSTimer在加入RunLoop时mode设置应为`kCFRunLoopCommonModes`或`NSRunLoopCo
 
 >3. 讲一下你对 iOS 内存管理的理解
 
-<sub>
+
 
 **内存管理原则：**
+
 - 在iOS中，使用`引用计数`来`管理OC对象`的内存
 - 一个新创建的OC对象引用计数默认是`1`，当引用计数减为0时；OC对象就会销毁，释放其占用的内存空间
 - 调用`retain`会让OC对象的引用计数  `+1`，调用`release`会让OC对象的引用计数 `-1`
 
 **内存管理经验：**
+
 - 当调用`alloc`、`new`、`copy`、`mutableCopy`方法返回了一个对象，当不需要这个对象时，就要调用`release`或者`autorelease`来释放它
 - 想拥有某个对象，就让它的引用计数 `+1`; 不想再拥有时，就让它的引用计数 -1
 
@@ -897,13 +896,13 @@ NSTimer在加入RunLoop时mode设置应为`kCFRunLoopCommonModes`或`NSRunLoopCo
 - 释放：在实现`dealloc`的底层函数`clearDeallocating()`中通过`哈希查找`，找到对应的弱引用并清除
 
 **详细讲解：**
+
 - iOS全局维护了一个`SideTables`哈希表，用SideTable来存储和释放OC对象的弱引用指针
 - 一旦对象有被弱指针指向就会被存储进SideTable的 `weak_table_t`属性中，`weak_table`同样是一个哈希表
 - 当一个对象执行到dealloc方法时，检查到有弱引用指针指向该对象；
 - 拿到`当前对象地址值`通过`哈希查找`(按位&上弱引用表的`mask值`，
      最终得到索引-- >`index`)，找到对应的弱引用指针表，调用`weak_entry_for_referent函数`传入当前对象和弱引用表，执行内部的`weak_entry_remove函数`将其从全局弱引用表中`移除`
 
-</sub>
 
 >6. `autorelease`对象在什么时机会被调用`release`
 
@@ -919,6 +918,7 @@ MRC环境下，如果在创建时是调用了`autorelease`，可能会延迟释�
 >8. 以下代码会发生什么事情 ？有什么区别 ？  
 
 **第一段**
+
 ```
 @property (copy, nonatomic) NSString *name;
 
@@ -939,6 +939,7 @@ MRC环境下，如果在创建时是调用了`autorelease`，可能会延迟释�
 - 可能会引起坏内存访问，从而导致崩溃 ！运气好的话可能不会出问题。
 
 原因：
+
 - 异步任务中的代码相当于是执行`setter`方法` [self.name setName:@"abcdefghijk"]`
 - `nonatomic` 是不会对赋值操作进行加锁的，所以很有可能出现多条线程同时对_name进行release操作，这就会造成对一个对象过度释放，这会直接抛出异常：`坏内存访问`
 坏内存访问：尝试向一个块已经不能执行这个消息的内存块发送消息就可以被认为是坏内存访问；
@@ -957,12 +958,9 @@ MRC环境下，如果在创建时是调用了`autorelease`，可能会延迟释�
 
 **疑问：setter方法中 if 判断有什么意义 ？**
 
-<sub>
-
 - 如果值没有变化，就没必要再去赋值；这样可以简化代码可以提高执行速度
 - 相同的对象赋值，一旦遇到把这个对象重复多次传入；这时`_name`就是`name`，可以看到代码中会先对`_name` 进行 `release`，这就相当于对传进来的对象 release，假如传进来对象的引用计数刚好是1，进行一次release后该对象就会释放掉；接下来再进行`retain`操作肯定会报`坏内存访问`：
 
-</sub>
 
 ```
 Thread 1: EXC_BAD_ACCESS (code=1, address=0x20)
@@ -986,7 +984,9 @@ Thread 1: EXC_BAD_ACCESS (code=1, address=0x20)
   }
 
 ```
+
 - 会正常执行结束；
+
 原因：
 IOS中引用了`Tagged Pointer`技术专门用来优化`NSString`对象为`NSTaggedPointerString`这样的类型，如果赋值数据可以直接存储在指针里面去了，就不会动态分配内存。说明self.name是一个Tagged Pointer指针，赋值的话是指针赋值，不是OC对象赋值；不会走setName：方法，也就不会出现过度释放的问题。
 
