@@ -22,9 +22,7 @@ RunLoop顾名思义就是运行循环，是在程序运行中循环做一些事�
     - RunLoop存在的意义是可以保证程序一直处于运行状态，同时还可以处理各种事件；没有RunLoop，代码只要执行完就会马上退出，也就不能够保证程序的持续使用。
 
 - 应用范畴：
-    - GCD；
- GCD的执行逻辑一般是不依赖RunLoop,只有少数需要;
-比如：异步回到主线程刷新UI、dispatch_after(）、这样的操作才会交给RunLoop处理
+    - GCD:GCD的执行逻辑一般是不依赖RunLoop,只有少数需要;比如：异步回到主线程刷新UI、dispatch_after(）、这样的操作才会交给RunLoop处理
     - 事件响应、手势识别、界面刷新
     - 网络请求
     - AutoreleasePool (自动释放池)
@@ -56,9 +54,9 @@ CFRunLoopGetMain()
 - 线程刚创建出来时并没有RunLoop对象，RunLoop会在第一次获取(currentRunLoop)它时创建
 - RunLoop对象会在线程结束时一同销毁
 - 主线程的RunLoop对象由系统自动获取(创建)
-<sub>
+
 注意：`子线程默认不会开启RunLoop需要注意`
-</sub>
+
 
 >GCD函数能单独实现线程保活吗 ？
 
