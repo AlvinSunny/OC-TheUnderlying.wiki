@@ -112,3 +112,7 @@ DIP主要涉及到应用中层次化的概念，其中较低级别的模块处�
 - 程序运行时才会确定对象的真实类型
 - 如果存在多态，父类就可以强转为子类类型，不存在则转不了; 不过要记得这么做是有风险的
 
+
+[iOS 设计模式相关资料整理](https://github.com/skyming/Trip-to-iOS-Design-Patterns) 
+
+[图说设计模式](https://design-patterns.readthedocs.io/zh_CN/latest/) 
