@@ -7,9 +7,9 @@
 
 ### 经常听到的架构名词
 
--  `MVC`、`MVP`、`MVVM`、`VIPER`、`CDD`
+`MVC`、`MVP`、`MVVM`、`VIPER`、`CDD`
 
-- `三层架构`、`四层架构`等等
+`三层架构`、`四层架构`等等
 
 
 >`Apple`官方的MVC设计
@@ -73,10 +73,13 @@ View和Model解耦 - 相互不知道，可重用
 `M` ：数据模型 `V`: View   `VM`: 处理绑定和显示
 
 1. 控制器内部拥有VM，负责初始化VM
+
 2. VM专门来业务逻辑，可以声明一个弱指针指向控制器；VM内部操作分三步：
-- 创建View给控制器显示，View也声明一个指针指向VM,即View拥有VM，并监听VM属性`model`的改变(facebook推出的[FBKVOController](https://github.com/facebookarchive/KVOController)) 
-![QQ20200421-123214.png](https://upload-images.jianshu.io/upload_images/4068785-404629b8d2957122.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-当然还有一个RAC框架可以做到，不过该框架内容比较多；需要花一些时间
+
+- 创建View给控制器显示，View也声明一个指针指向VM,即View拥有VM，并监听VM属性`model`的改变, facebook推出的[FBKVOController](https://github.com/facebookarchive/KVOController)
+
+当然还有一个`RAC`框架可以做到，不过该框架内容比较多；需要花一些时间
+
 - 加载模型 ：网络请求或本地缓存
 - 设置数据 ：把获取到的数据赋值给自己的属性模型
 
