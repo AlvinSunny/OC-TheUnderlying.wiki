@@ -168,9 +168,7 @@ View和Model解耦 - 相互不知道，可重用
 - 依赖倒置原则: 实体可以依赖抽象，抽象不能依赖实体
 - 迪米特原则: 高内聚、低耦合
 
-[浅谈设计模式和SOLID原则]()
-
-[封装、多态、继承]()
+[浅谈设计模式、SOLID原则、封装、多态、继承](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/浅谈设计模式、SOLID原则、封装、多态、继承)
 
 ### 推荐
 
