@@ -1,11 +1,11 @@
 
-##何为架构 ？
+## 何为架构 ？
 
 架构即`Architecture`, 是`软件开发中`的`设计方案`；
 它可大可小，小到`类与类之间的关系`、`模块与模块之间的关系`；
 大到`客户端`与`服务端`之间的关系; 这些都可以认为是一种架构设计方案
 
-###经常听到的架构名词
+### 经常听到的架构名词
 
 -  `MVC`、`MVP`、`MVVM`、`VIPER`、`CDD`
 - `三层架构`、`四层架构`等等
@@ -25,7 +25,7 @@ View和Model解耦，可重用
 View不依赖数据模型，可以拿到任何地方使用；简称`万能View`
 Model不依赖View，可以重复利用，可以独立拿出来使用
 
-**缺点：**
+**缺点:**
 Controller 的代码过于臃肿，维护成本高
 
 ![Apple-MVC.png](https://upload-images.jianshu.io/upload_images/4068785-f629ea1a50980a98.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
@@ -39,6 +39,7 @@ Controller 的代码过于臃肿，维护成本高
 
 **优点：**
 对Controller进行瘦身，将View内部的细节封装起来了，外界不知道View内部的具体实现
+
 **缺点：**
 View依赖于Model，换Model可能会有点麻烦；别人要用就需要把数据变成这个Model传递
 
@@ -126,7 +127,7 @@ View和Model解耦 - 相互不知道，可重用
 
 注意：在组件化架构是需要进行分层的，这其中有分层架构的思想在里面；层这个概念是用来区分组件的职能的，在项目越做越大的过程中分层的思想就变得非常重要；不然大家会把一个项目理解成一团麻，没有清晰的划分对未来的扩展和优化非常不利；
 
-##架构和设计模式的关系
+## 架构和设计模式的关系
 
 设计模式即 `Design Pattern`,是一套被反复使用、代码设计经验的总结；使用设计模式的好处是：可重用代码、让代码更容易被他人理解、保证代码可靠性；一般与编程语言无关，是一套比较成熟的`编程思想`
 
@@ -152,7 +153,7 @@ View和Model解耦 - 相互不知道，可重用
 
 <img width="614" alt="image" src="https://user-images.githubusercontent.com/18325280/189058917-3953f69a-5619-474a-a6d9-56178505f34a.png">
 
-  网络
+网络
 
 <img width="551" alt="image" src="https://user-images.githubusercontent.com/18325280/189058977-c88aa476-1006-403d-8391-46a1f27c8c2d.png">
 
