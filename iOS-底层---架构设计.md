@@ -192,9 +192,4 @@ View和Model解耦 - 相互不知道，可重用
 
 [TCP/IP详解卷1、2、3 电子书](https://links.jianshu.com/go?to=https%3A%2F%2Fpan.baidu.com%2Fs%2F18X1sgo2BxhW_toxgwcvA2g) 提取码: 35ei
 
-架构与设计模式
-
-[iOS 设计模式相关资料整理](https://github.com/skyming/Trip-to-iOS-Design-Patterns) 
-
-[图说设计模式](https://design-patterns.readthedocs.io/zh_CN/latest/) 
 
