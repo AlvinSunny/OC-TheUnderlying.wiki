@@ -7,12 +7,11 @@
 
 ### 经常听到的架构名词
 
-`MVC`、`MVP`、`MVVM`、`VIPER`、`CDD`
-
-`三层架构`、`四层架构`等等
-
+`MVC`、`MVP`、`MVVM`、`VIPER`、`CDD`、`三层架构`、`四层架构`等等
 
 >`Apple`官方的MVC设计
+
+<img width="699" alt="image" src="https://user-images.githubusercontent.com/18325280/190673870-8d5e75b4-6129-4200-b262-bc5ddb9951ef.png">
 
 `M`：数据模型  `V`: 视图View  `C`: 控制器
 1. 控制器可以创建View，并显示出来
@@ -30,11 +29,50 @@ Model不依赖View，可以重复利用，可以独立拿出来使用
 
 **缺点:**
 
-复杂项目Controller的代码过于臃肿，维护成本高
+- 厚重的Controller难以维护,Controller 层是app的中枢机构，协调模型和视图之间的所有交互,其不仅管理所拥有的视图的视图层次结构，还要响应视图的用户交互操作等等，同时往往也会充满Model层模型逻辑以及View层业务逻辑等等的“胶水代码”。 厚重的Controller 正是由于大量的代码被放进 UIViewController，导致他们变的相当臃肿，一个 UIViewController里的代码成千上万行的事并不是前所未见的;对于厚重的Controller，由于其庞大的规模往往很难维护；包含几十个属性，使他们的状态难以管理；遵循许多协议，导致协议的响应代码和Controller的逻辑代码混淆在一起。行业中对这种控制器有个专业词汇Massive ViewControler（臃肿的视图控制器）
 
-![Apple-MVC.png](https://upload-images.jianshu.io/upload_images/4068785-f629ea1a50980a98.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+- Model层过于单薄,我们通常会在Model层定义数据成员属性，由于无需再手动管理释放变量，Model层既没有对象的构造，也没有复杂的业务处理，implementation基本上都是空的。然而根据 [Apple MVC](https://links.jianshu.com/go?to=https%3A%2F%2Fdeveloper.apple.com%2Flibrary%2Farchive%2Fdocumentation%2FGeneral%2FConceptual%2FDevPedia-CocoaCore%2FMVC.html)
+文档的描述，Model应包括操作和处理该数据的逻辑和计算，其业务逻辑不应被拖入到Controller
+
+- 较差的可测试性,这一点一方面是因为Cocoa框架里的Controller层，就是我们最熟悉的UIViewController和UIView是天然耦合的，很多UIView的生命周期方法都存在于UIViewController，另一方面我们很多时候也习惯于把UI操作甚至初始化操作放在UIViewController里，导致UI和业务逻辑混杂在一起。当你想对业务逻辑编写单元测试的时候，分离这些成分的单元测试成了一个艰巨的任务，因此大多数人选择忽略这个任务，那就是不做任何测试;Controller 和 View 很难做到相互独立。虽然你可以把控制器里的一些业务逻辑和数据转换的工作交给 Model，但是你再想把负担往 View 里面分摊的时候就没办法了；因为 View 的主要职责就只是将用户的操作行为交给 Controller 去处理而已。于是 ViewController 最终就变成了所有东西的代理和数据源，甚至还负责网络请求的发起和取消
+
+```
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    
+    //1.创建视图、数据模型
+    self.mvcview = [[MVCView alloc] init];
+    self.mvcmodel = [[MVCModel alloc] init];
+    self.mvcview.delegate = self;
+    
+    //2.通过网络拿取数据
+    [self.mvcmodel updateData];
+    
+    //3.设置数据到视图view
+    [self.mvcview viewWithName:self.mvcmodel.name];
+    
+}
+
+
+- (void)didSelectView:(MVCView *)view {
+    
+    //以下只是举例....
+
+    //1.收到MVCView事件代理回调
+    
+    //2.请求网络拿到新的数据
+    [self.mvcmodel updateData];
+    
+    //3.把最新的数据显示到view
+    [self.mvcview viewWithName:self.mvcmodel.name];
+
+}
+
+```
 
 >`MVC`变种
+
 1. 控制器可以创建View，并显示出来
 2. View内部拥有模型，View内部的事件响应可以交给控制器来处理，比如按钮的点击事件
 3. 控制器可以通过发出网络请求或从数据库缓存中获取数据，接下来会把模型数据传给View，有View自己负责显示模型的数据
@@ -45,53 +83,260 @@ Model不依赖View，可以重复利用，可以独立拿出来使用
 对Controller进行瘦身，将View内部的细节封装起来了，外界不知道View内部的具体实现
 
 **缺点：**
-View依赖于Model，换Model可能会有点麻烦；别人要用就需要把数据变成这个Model传递
+失去复用的能力，View依赖于Model，换Model可能会有点麻烦，别人要用就需要把数据变成这个Model传递
+
+```
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    
+    //1.创建视图、数据模型
+    self.mvcview = [[MVCView1 alloc] init];
+    self.mvcmodel = [[MVCModel1 alloc] init];
+    self.mvcview.delegate = self;
+    
+    //2.通过网络拿取数据
+    [self.mvcmodel updateData];
+    
+    //3.把数据模型给到视图view
+    [self.mvcview viewWithModel:self.mvcmodel];
+    
+}
+
+- (void)didSelectView:(MVCView1 *)view {
+    
+    //1.收到MVCView事件代理回调
+    
+    //2.请求网络拿到新的数据
+    [self.mvcmodel updateData];
+    
+    //3.把最新的数据显示到view
+    [self.mvcview viewWithModel:self.mvcmodel];
+
+}
+
+```
 
 > MVP
 
-`M`：数据模型    `V`: View    `P`: presenter  分担控制器部分业务逻辑处理
+MVP是对MVC方案的一种优化,其主要目的是将放在controller中的业务逻辑抽离出来，让UIView/UIViewController整合成view层，只负责页面布局和交互相关功能,从而减轻UIViewController的负担;
 
-1. 控制器内部拥有presenter，负责初始化presenter
-2. presenter专门来处理业务逻辑，可以声明一个弱指针指向控制器；presenter内部操作分三步：
+<img width="680" alt="image" src="https://user-images.githubusercontent.com/18325280/190674139-24cb291e-0c91-4c6a-95f9-c1f722ed2352.png">
+
+- `Model层`: 数据层或者负责处理数据的[数据接口层](https://links.jianshu.com/go?to=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FData_access_layer) 
+- `View层`: 展示层,对于 iOS 来说所有以UI开头的类基本都属于这层; View/UIViewController
+- `Presenter层`: 作为中间人，负责协调其他层之间的逻辑;一般来说，当用户对view有操作是它负责去修改相应的数据,当数据的值发生变化时它负责去更新view; 但是复杂业务场景下建议把真实的业务分发给各个不同的业务类去实现，persenter真正发挥`主持人`的角色(就像一档节目中主持人一般都只动嘴不动手)
+
+在1996年被提出发展到现在已经出现好多变种,这里介绍一种目前比较多人使用的规范:
+
+- view层是由UIViewController和UIView共同组成
+- view层发生的事情自己不能处理时一般都委托Persenter层来帮忙"实现"
+- Persenter层拥有对view层交互的逻辑
+- Persenter层跟model层通信，并将数据交付给view层
+- Persenter不需要依赖UIKit
+- view层是单一，因为它是被动接受命令没有主动能力
+
+简单的逻辑关系解读:
+
+1、控制器内部拥有presenter，负责初始化presenter
+2、 presenter专门来处理业务逻辑，可以声明一个弱指针指向控制器；presenter内部操作分三步：
 - 创建View 给控制器显示
 - 加载模型 ：网络请求或本地缓存
 - 将模型数据给View显示
 
-![MVP.png](https://upload-images.jianshu.io/upload_images/4068785-696b67dfc93a432a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+**优点**
 
-**优点：**
-View和Model解耦 - 相互不知道，可重用
-对Controller进行瘦身，部分业务逻辑处理由presenter实现; 同时Controller可以拥有多个presenter切换
+- 复用性强,Presenter和View之间通过抽象方法交互，同样的业务逻辑可以很方便复用
+- 对Controller进行瘦身，部分业务逻辑处理由presenter实现; 同时Controller可以拥有多个presenter切换
+- 职责划分清晰, 业务逻辑划分到Presenter和Model，View只负责页面交互，从而降低耦合度
+- 可测性强，基于一个功能简单的View层，可以测试大多数业务逻辑
 
-**缺点：**
-代码量会比普通的MVC要大
+**缺点**
+
+- 代码量会比普通的MVC要大
+- Presenter和view的耦合较多,由于对视图的渲染放在了Presenter中，所以视图和Presenter的交互会过于频繁。还有一点需要明白，如果Presenter过多地渲染了视图，往往会使得它与特定的视图的联系过于紧密。一旦视图需要变更，那么Presenter也需要变更了
+
+
+```
+
+@interface MVPViewController ()
+
+@property (nonatomic, strong) MVPPresenter   *presenter;
+
+@property (nonatomic, strong) MVPPresenter   *presenter1;
+
+@end
+
+@implementation MVPViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    
+    self.presenter = [[MVPPresenter alloc] initWithController:self];
+
+}
+
+//MVPPresenter代理 跳转到其他页面去
+
+@end
+
+MVPPresenter.h.m
+
+@interface MVPPresenter () <MVPViewDelegate>
+
+@property (nonatomic, weak) UIViewController *controller;
+
+@end
+
+@implementation MVPPresenter
+
+- (instancetype)initWithController:(UIViewController *)controller {
+    
+    if (self = [super init]) {
+
+        //1.创建视图、数据模型
+        MVPView *mvpview  = [[MVPView alloc] init];
+        MVPModel *mvpmodel = [[MVPModel alloc] init];
+        [controller.view addSubview:mvpview];
+        self.controller = controller;
+        mvpview.delegate = self;
+        
+        //2.通过网络拿取数据
+        [mvpmodel updateData];
+        
+        //3.设置数据到视图view
+        [mvpview  viewWithName:mvpmodel.name];
+    
+    }
+    
+    return self;
+
+}
+
+//MVPViewDelegate
+- (void)didSelectView:(MVPView *)view {
+    
+    //以下只是举例....
+    
+    //1.收到MVCView事件代理回调
+    
+    //2.请求网络拿到新的数据
+    MVPModel *mvpmodel = [MVPModel new];
+    [mvpmodel updateData];
+    
+    //3.把最新的数据显示到view
+    [view viewWithName:mvpmodel.name];
+
+}
+
+
+```
 
 > MVVM
 
 和MVP相似，最大不同在于`MVVM`是通过`属性监听绑定`的方式相互协作
 
-`M` ：数据模型 `V`: View   `VM`: 处理绑定和显示
+`M`:数据 `V`: View/ViewController   `VM`: 处理绑定和显示并处理相关业务
 
-1. 控制器内部拥有VM，负责初始化VM
+1. 控制器内部拥有VM,负责初始化VM; 可以持有多VM
 
 2. VM专门来业务逻辑，可以声明一个弱指针指向控制器；VM内部操作分三步：
 
 - 创建View给控制器显示，View也声明一个指针指向VM,即View拥有VM，并监听VM属性`model`的改变, facebook推出的[FBKVOController](https://github.com/facebookarchive/KVOController), 当然还有一个`RAC`框架可以做到，不过该框架内容比较多；需要花一些时间
 
-- 加载模型 ：网络请求或本地缓存
-- 设置数据 ：把获取到的数据赋值给自己的属性模型
+- 加载模型: 网络请求或本地缓存
+- 设置数据: 把获取到的数据赋值给自己的属性模型
 
 ![MVVM.png](https://upload-images.jianshu.io/upload_images/4068785-cc2c6600bf28b3cb.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
+MVVM的通讯关系:
 
-**优点：**
-View和Model解耦 - 相互不知道，可重用
-对Controller进行瘦身，部分业务逻辑处理由VM实现，同时Controller可以拥有多个VM切换
+- View/ViewController与Model是不直接通讯的
+- View/ViewController只与ViewModel存在绑定关系
+- Model只与ViewModel通讯
 
-**缺点：**
-代码量会比普通的MVC要大
+<img width="823" alt="image" src="https://user-images.githubusercontent.com/18325280/190677255-54ca1220-ccb2-4d25-b442-022210ba9eee.png">
 
->分层架构
+**优点:**
+
+- 低耦合: View可以独立于Model变化和修改，一个viewModel可以绑定到不同的View上
+- 可重用性: 可以把一些视图逻辑放在一个viewModel里面,让很多view重用这段视图逻辑
+- 对Controller进行瘦身，部分业务逻辑处理由VM实现，同时Controller可以拥有多个VM切换
+
+**缺点:**
+
+- 代码量会比普通的MVC要大
+- view监听viewModel的改变,复杂的业务逻辑下处理多有不便;vm会跟model有较多的重合属性
+- 数据绑定使得Bug很难被调试
+- 对于过大的项目，数据绑定需要花费更多的内存
+
+```
+
+@interface MVVMViewModel () <MVVMViewDelegate>
+
+@property (weak, nonatomic) UIViewController *controller;
+@property (copy, nonatomic) NSString *name;
+
+@end
+
+@implementation MVVMViewModel
+
+- (instancetype)initWithController:(UIViewController *)controller {
+    
+    if (self = [super init]) {
+        
+        self.controller = controller;
+        
+        //1.创建View
+        MVVMView *mvvmView = [[MVVMView alloc] init];
+        mvvmView.delegate = self;
+        mvvmView.viewModel = self;
+        
+        [controller.view addSubview:mvvmView];
+        
+        //2.加载模型数据
+        MVVMModel *mvvmModel = [[MVVMModel alloc] init];
+        
+        //3.设置数据
+        self.name = mvvmModel.name;
+        
+    }
+    return self;
+}
+
+//MVVMViewDelegate
+- (void)didSelectView:(MVVMView *)view {
+    
+    //以下只是举例....
+    
+    //1.收到MVCView事件代理回调
+    
+    //2.请求网络拿到新的数据
+    MVVMModel *mvvmmodel = [MVVMModel new];
+    [mvvmmodel updateData];
+    
+    //3.把最新的数据显示到view
+    self.name = mvvmmodel.name;
+
+}
+
+MVVMView.m
+- (void)setViewModel:(MVVMViewModel *)viewModel
+{
+    _viewModel = viewModel;
+    
+    __weak typeof(self) waekSelf = self;
+    [self.KVOController observe:viewModel keyPath:@"name" options:NSKeyValueObservingOptionNew block:^(id  _Nullable observer, id  _Nonnull object, NSDictionary<NSKeyValueChangeKey,id> * _Nonnull change) {
+        waekSelf.nameLabel.text = change[NSKeyValueChangeNewKey];
+    }];
+    
+}
+
+```
+
+注意:虽然MVP和MVVM大体架构方式相似，但对于view交互是有明显区别的;MVP中Persenter跟View是通过协议通信,MVVM中view和viewmodel是用过"KVO技术监听属性变化"来完成通信
+
+> 分层架构
 
 **比较成熟的有三层架构和四层架构**
 
@@ -191,5 +436,4 @@ View和Model解耦 - 相互不知道，可重用
 <img width="644" alt="image" src="https://user-images.githubusercontent.com/18325280/189059037-647bb669-9192-4caf-aacf-b7fe0ee288da.png">
 
 [TCP/IP详解卷1、2、3 电子书](https://links.jianshu.com/go?to=https%3A%2F%2Fpan.baidu.com%2Fs%2F18X1sgo2BxhW_toxgwcvA2g) 提取码: 35ei
-
 
