@@ -481,7 +481,7 @@ __weak typeof(self) waekSelf = self;
 
 ```
 
-*** FBKVOController原理 ***
+***FBKVOController原理***
 
 [FBKVOController 实现原理](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS---FBKVOController-实现原理)
 
