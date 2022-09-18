@@ -168,7 +168,7 @@ context注意点:
 
 如果传入的是一个对象,必须在移除观察者之前持有它的强引用(给对象需要被观察者强引用),否则在监听方法中访问content就可能导致Crash;
 
-空传NULL而不应该传nil, 因为context接收的是void *; 附[iOS中nil 、NULL、 Nil 、NSNull]()
+空传NULL而不应该传nil, 因为context接收的是 `void *`指针不是实例对象; 附[iOS中nil 、NULL、Nil 、null、NSNull](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS---nil-、NULL、-Nil-、null、NSNull)
 
 ***KVO监听集合对象***
 
@@ -483,15 +483,7 @@ __weak typeof(self) waekSelf = self;
 
 *** FBKVOController原理 ***
 
-[FBKVOController 实现原理]()
-
-
-
-
-
-
-
-
+[FBKVOController 实现原理](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS---FBKVOController-实现原理)
 
 
 
