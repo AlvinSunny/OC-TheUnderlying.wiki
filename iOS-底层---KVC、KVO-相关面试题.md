@@ -31,13 +31,13 @@ KVO一般来说是自动触发的，当属性值发生改变时就通过监听�
 
 - KVO的注册方法和移除方法应该是成对的,如果重复调用移除方法就会抛出异常NSRangeExxeption导致程序Crash;官方推荐的方式是在观察者初始化期间(init或viewDidLoad)注册,在dealloc时调用移除
 
-防止多次注册和移除KVO的方式有三种:
+  防止多次注册和移除KVO的方式有三种:
 
-1. 利用@try @catch(只能针对删除多次KVO的情况),给NSObject增加一个分类,然后利用Runtime的`method_exchangeImplementations`交换系统的removerObserver:方法在里面添加@try @catch
+ 1> 利用@try @catch(只能针对删除多次KVO的情况),给NSObject增加一个分类,然后利用Runtime的`method_exchangeImplementations`交换系统的removerObserver:方法在里面添加@try @catch
 
-2. 利用模型数组进行存储记录
+ 2> 利用模型数组进行存储记录
 
-3. 利用observationInfo里私有属性
+ 3> 利用observationInfo里私有属性
 
 - 如果对象被注册成为观察者,则该对象必须实现监听方法;当被观察者属性发生改变时就会调用监听方法,没有实现就会导致Crash 
 
