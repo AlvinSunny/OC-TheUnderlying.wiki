@@ -3,11 +3,11 @@
 
 首先我们先来看一下[苹果文档](https://developer.apple.com/documentation/objectivec/objective-c_runtime/null_values)上的解释：
 
-`nil`：Defines the id of a null instance.（定义空实例的id）
-`Nil`：Defines the id of a null class.（定义空类的id）
-`NULL`: C语言中的空指针
-`null`：Returns the singleton instance of NSNull.（返回NSNull的单例实例）
-`NSNull`：A singleton object used to represent null values in collection objects that don’t allow nil values.（用于表示不允许空值的集合对象中的空值的单例对象）
+- `nil`：Defines the id of a null instance.（定义空实例的id）
+- `Nil`：Defines the id of a null class.（定义空类的id）
+- `NULL`: C语言中的空指针
+- `null`：Returns the singleton instance of NSNull.（返回NSNull的单例实例）
+- `NSNull`：A singleton object used to represent null values in collection objects that don’t allow nil values.（用于表示不允许空值的集合对象中的空值的单例对象）
 
 先通过打印看下它们的值
 
@@ -160,7 +160,10 @@ NSArray *arr = [NSArray arrayWithObjects:@"wang",@"zhang",[NSNull null],@"zhi"];
 *** '\0'、'0'、0 的区别***
 
 '\0': 是一个转义字符，它对应的ASCII码值是0,本质就是0, 常用于表示字符串的结束标志,以判断字符串有没有到头
+
 '0' : 是一个字符，它对应的ASCII码值是48，本质是48
+
 0 : 是一个int类型的数字，本质就是0
+
 
 
