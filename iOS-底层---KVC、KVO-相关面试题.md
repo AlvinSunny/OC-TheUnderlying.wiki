@@ -2,11 +2,11 @@
 
 利用Runtime API 动态生成一个继承自原有类的子类 NSKVONotifying_XXX， 实现原有类的setter方法 保留成员变量赋值是在原来类中进行，并且让instance对象的isa 指向这个全新的子类；当修改instance对象的属性时，会调用Foundation的_NSSetXXXValueAndNotify函数
 
- 1> 执行 willChangeValueForKey:
+ 1.执行 willChangeValueForKey:
 
- 2> 父类原来的setter方法
+ 2.父类原来的setter方法
 
- 3> 执行 didChangeValueForKey: ，内部会触发监听器（Observe）的监听方法-->      observeValueForKeyPath:ofObject:change:context
+ 3.执行 didChangeValueForKey: ，内部会触发监听器（Observe）的监听方法-->      observeValueForKeyPath:ofObject:change:context
 
 > KVO生成的子类重写哪些方法为什么 ？
 
@@ -33,11 +33,11 @@ KVO一般来说是自动触发的，当属性值发生改变时就通过监听�
 
   防止多次注册和移除KVO的方式有三种:
 
- 1> 利用@try @catch(只能针对删除多次KVO的情况),给NSObject增加一个分类,然后利用Runtime的`method_exchangeImplementations`交换系统的removerObserver:方法在里面添加@try @catch
+  1. 利用@try @catch(只能针对删除多次KVO的情况),给NSObject增加一个分类,然后利用Runtime的`method_exchangeImplementations`交换系统的removerObserver:方法在里面添加@try @catch
 
- 2> 利用模型数组进行存储记录
+  2. 利用模型数组进行存储记录
 
- 3> 利用observationInfo里私有属性
+  3. 利用observationInfo里私有属性
 
 - 如果对象被注册成为观察者,则该对象必须实现监听方法;当被观察者属性发生改变时就会调用监听方法,没有实现就会导致Crash 
 
