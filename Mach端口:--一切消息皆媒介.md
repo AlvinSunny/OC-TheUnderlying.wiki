@@ -39,15 +39,13 @@ typedef struct
   mach_msg_id_t     msgh_id;
 } mach_msg_header_t; //消息头
 
-typedef struct
-{
-        mach_msg_size_t msgh_descriptor_count;
+typedef struct {
+    mach_msg_size_t msgh_descriptor_count;
 } mach_msg_body_t;//消息体
 
-typedef struct
-{
-        mach_msg_header_t       header;
-        mach_msg_body_t         body;
+typedef struct {
+  mach_msg_header_t       header;
+  mach_msg_body_t         body;
 } mach_msg_base_t; //基本消息
 
 typedef unsigned int mach_msg_trailer_type_t;//消息尾的类型
@@ -65,8 +63,7 @@ typedef struct
 将消息头的标志位mach_msg_bits_t设置为MACH_MSGH_BITS_COMPLEX，就表示复杂消息。此时消息体里面指定了描述符的个数，接下来就是一个接着一个的描述符：
 
 ```
-typedef struct
-{
+typedef struct {
   uint64_t          address;//数据的大小
   boolean_t             deallocate: 8;//发送之后是否接触分配
   mach_msg_copy_options_t       copy: 8;//复制指令
@@ -82,13 +79,14 @@ typedef struct
 
 ```
 extern mach_msg_return_t    mach_msg(
-                    mach_msg_header_t *msg,
-                    mach_msg_option_t option,//可以设置为收消息还是发消息等类型
-                    mach_msg_size_t send_size,
-                    mach_msg_size_t rcv_size,
-                    mach_port_name_t rcv_name,
-                    mach_msg_timeout_t timeout,
-                    mach_port_name_t notify);                   
+      mach_msg_header_t *msg,
+      mach_msg_option_t option,//可以设置为收消息还是发消息等类型
+      mach_msg_size_t send_size,
+      mach_msg_size_t rcv_size,
+      mach_port_name_t rcv_name,
+      mach_msg_timeout_t timeout,
+      mach_port_name_t notify);   
+}                
 ```
 
 ***2.4 端口***
@@ -157,7 +155,7 @@ Mach消息传递模型是远程调用（Remote Procedure Call，RPC）的一种�
 ![image.png](https://upload-images.jianshu.io/upload_images/4068785-b037e879ba02f0f7.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 
-> 3. 深入IPC
+> 3. 深入IPC(Inter-Process Communication，进程间通信)
 
 - Mach的每个Task都包含一个指针，这个指针指向一个IPC命名空间，这个IPC命名空间了包含了Task的端口，当然Task还可以获取系统范围的端口，例如：主机端口、特权端口（可以重启机器等）等。
 - 在用户态下，消息传递都是通过mach_msg()函数实现的，这个函数会触发一个mach陷阱mach_msg_trap()，接下来mach_msg_trap()又会调用mach_msg_overwrite_trap()，它会通过MACH_SEND_MSG和MACH_RCV_MSG来判断是发送操作，还是接收操作。
@@ -213,7 +211,7 @@ struct  host {
 
 Mach内核提供了一个简单的“时钟”对象（在osfmk/kern/clock.h中定义）的抽象，这个对象用于计时和闹铃，期中最重要的内部API是clock_deadline_for_periodic_event（），调度器通过它设置了一个重复发生的通知--从而保证了多任务引擎的运转。
 
-###5.3 处理器对象（Processer）
+***5.3 处理器对象（Processer）***
 
 在多核架构中每一个核心都可以看做是一个CPU，处理器被分配给处理器集，处理器是CPU的简单抽象，被Mach用于一些基本的操作，比如：启动和关闭一个CPU，向CPU分发要执行的线程。结构的定义（在osfmk/kern/processor.h）如下：
 
@@ -272,7 +270,7 @@ struct processor {
 处理器集就是一个或多个processor_t的分组，也被称为pset。pset通常维护三个队列：
 
 - `active_queue`：用于保存当前正在执行线程的CPU。
--` idle_queue`：用于保存当前空闲的CPU（例如：正在执行idle_thread）。
+- `idle_queue`：用于保存当前空闲的CPU（例如：正在执行idle_thread）。
 - `pset_runq`：保存了在这个集合中的所有CPU上执行的线程。
 
 `processor_set`的定义如下：
