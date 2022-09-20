@@ -33,9 +33,6 @@ iOS 是基于 BSD 发展而来，所以先理解一般的桌面操作系统的�
 
 存储器主要分为两类：易失性存储器速度更快，断电之后数据会丢失；非易失性存储器容量更大、价格更低，断电也不会丢失数据。随机访问存储器 RAM 也分为两类，其中 SRAM 速度更快，所以用作高速缓存，DRAM 用作主存。只读存储器 ROM 实际上只有最开始的时候是只读的，后来随着发展也能够进行读写了，只是沿用了之前的名字。
 
-<img width="564" alt="image" src="https://user-images.githubusercontent.com/18325280/191289744-b32f8521-1224-4423-bab7-bd6cd3908ba7.png">
-
-
 上图就是多层存储器的具体情况，我们平时常说的内存，实际上就是指的 L4 主存。而 L1-L3 高速缓存和主存相比，速度更快，并且它们都已经集成在 CPU 芯片内部了。其中 L0 寄存器本身就是 CPU 的组成部分之一，读写速度最快，操作耗费 0 个时钟周期。
 
 简单来说，存储器的分级实际上就是一种缓存思想。金字塔底部的部分容量大，更便宜，主要是为了发挥其存储属性；而金字塔尖的高速缓存部分读写速度快，负责将高频使用的部分缓存起来，一定程度上优化整体的读写效率。
@@ -51,10 +48,9 @@ CPU 寻址方式
 不过支持了分段机制的物理寻址，仍然有一些问题，最严重的问题之一就是地址空间缺乏保护。简单来说，因为直接暴露的是物理地址，所以进程可以访问到任何物理地址，用户进程想干嘛就干嘛，这是非常危险的。
 
 
-<img width="621" alt="image" src="https://user-images.githubusercontent.com/18325280/191290001-9453f718-6d5c-4dd5-9a6d-27354e0b5b3c.png">
-
-
 现代处理器使用的是虚拟寻址的方式，CPU 通过访问虚拟地址（Virtual Address），经过翻译获得物理地址，才能访问内存。这个翻译过程由 CPU 中的内存管理单元（Memory Management Unit，缩写为 MMU）完成。
+
+<img width="564" alt="image" src="https://user-images.githubusercontent.com/18325280/191289744-b32f8521-1224-4423-bab7-bd6cd3908ba7.png">
 
 具体流程如上图所示：首先会在 TLB（Translation Lookaside Buffer）中进行查询，它表位于 CPU 内部，查询速度最快；如果没有命中，那么接下来会在页表（Page Table）中进行查询，页表位于物理内存中，所以查询速度较慢；最后如果发现目标页并不在物理内存中，称为缺页，此时会去磁盘中找。当然，如果页表中还找不到，那就是出错了。
 
@@ -64,8 +60,7 @@ CPU 寻址方式
 
 刚才提到，直接使用物理寻址，会有地址空间缺乏保护的严重问题。那么如何解决呢？实际上在使用了虚拟寻址之后，由于每次都会进行一个翻译过程，所以可以在翻译中增加一些额外的权限判定，对地址空间进行保护。所以，对于每个进程来说，操作系统可以为其提供一个独立的、私有的、连续的地址空间，这就是所谓的虚拟内存。
 
-<img width="648" alt="image" src="https://user-images.githubusercontent.com/18325280/191290130-93c1e0cc-18fb-446f-9148-76f6a0f35b23.png">
-
+<img width="642" alt="image" src="https://user-images.githubusercontent.com/18325280/191295534-5c0ae25f-567b-4456-aba7-90d70a2421cc.png">
 
 虚拟内存最大的意义就是保护了进程的地址空间，使得进程之间不能够越权进行互相地干扰。对于每个进程来说，操作系统通过虚拟内存进行"欺骗"，进程只能够操作被分配的虚拟内存的部分。与此同时，进程可见的虚拟内存是一个连续的地址空间，这样也方便了程序员对内存进行管理。
 
@@ -268,7 +263,7 @@ anotherFunction(closure: someClosure!)
 上面这段代码中， viewController 会持有 someClosure ，而 someClosure 也因为需要使用 self.a + self.b 而持有了 viewController ，这就导致了循环引用。注意，闭包和类相似，都是引用类型，当把闭包赋值给类的属性时，实际上是把闭包的引用赋值给了这个属性。
 
 
-![Uploading image.png…]()
+<img width="642" alt="image" src="https://user-images.githubusercontent.com/18325280/191295534-5c0ae25f-567b-4456-aba7-90d70a2421cc.png">
 
 
 解决方法也很简单，利用 Swift 提供的闭包捕获列表，将循环引用中的一个强引用关系改为弱引用就好了。实际上，Swift 要求在闭包中使用到了 self 的成员都必须不能省略 self. 的关键词，就是为了提醒这种情况下可能发生循环引用问题。
@@ -524,10 +519,98 @@ return( "?");
 // 同样在 bsd/kern/kern_memorystatus.c 文件中
 
 ```
+result = kernel_thread_start_priority(memorystatus_thread, NULL, 95 /* MAXPRI_KERNEL */, &jetsam_threads[i].thread);
 ```
 
 
+这个线程会维护两个列表，一个是基于优先级的进程列表，另一个是每个进程消耗的内存页的列表。与此同时，它会监听内核 pageout 线程对整体内存使用情况的通知，在内存告急时向每个进程转发内存警告，也就是触发 didReceiveMemoryWarning 方法。
 
+而杀掉应用，触发 OOM，主要是通过 memorystatus_kill_on_VM_page_shortage ，有同步和异步两种方式。同步方式会立刻杀掉进程，先根据优先级，杀掉优先级低的进程；同一优先级再根据内存大小，杀掉内存占用大的进程。而异步方式只会标记当前进程，通过专门的内存管理线程去杀死。
+
+如何检测 OOM
+
+OOM 分为两大类，Foreground OOM / Background OOM，简写为 FOOM 以及 BOOM。而其中 FOOM 是指 app 在前台时由于消耗内存过大，而被系统杀死，直接表现为 crash。
+
+而 Facebook 开源的 FBAllocationTracker，原理是 hook 了 malloc/free 等方法，以此在运行时记录所有实例的分配信息，从而发现一些实例的内存异常情况，有点类似于在 app 内运行、性能更好的 Allocation。但是这个库只能监控 Objective-C 对象，所以局限性非常大，同时因为没办法拿到对象的堆栈信息，所以更难定位 OOM 的具体原因。
+
+而腾讯开源的 OOMDetector，通过 malloc/free 的更底层接口 malloc_logger_t 记录当前存活对象的内存分配信息，同时也根据系统的 backtrace_symbols 回溯了堆栈信息。之后再根据伸展树（Splay Tree）等做数据存储分析，具体方式参看这篇文章：iOS微信内存监控。
+
+OOM 常见原因
+
+内存泄漏
+
+最常见的原因之一就是内存泄漏。
+
+UIWebview 缺陷
+
+无论是打开网页，还是执行一段简单的 js 代码， UIWebView 都会占用大量内存，同时旧版本的 css 动画也会导致大量问题，所以最好使用 WKWebView 。
+
+大图片、大视图
+
+缩放、绘制分辨率高的大图片，播放 gif 图，以及渲染本身 size 过大的视图（例如超长的 TextView）等，都会占用大量内存，轻则造成卡顿，重则可能在解析、渲染的过程中发生 OOM。
+
+6. 内存分析
+
+关于内存占用情况、内存泄漏，我们都有一系列方法进行分析检测。
+
+Xcode memory gauge：在 Xcode 的 Debug navigator 中，可以粗略查看内存占用的情况。
+
+Instrument - Allocations：可以查看虚拟内存占用、堆信息、对象信息、调用栈信息，VM Regions 信息等。可以利用这个工具分析内存，并针对地进行优化。
+
+Instrument - Leaks：用于检测内存泄漏。
+
+MLeaksFinder：通过判断 UIViewController 被销毁后其子 view 是否也都被销毁，可以在不入侵代码的情况下检测内存泄漏。
+
+Instrument - VM Tracker：可以查看内存占用信息，查看各类型内存的占用情况，比如 dirty memory 的大小等等，可以辅助分析内存过大、内存泄漏等原因。
+
+Instrument - Virtual Memory Trace：有内存分页的具体信息，具体可以参考 WWDC 2016 - Syetem Trace in Depth。
+
+Memory Resource Exceptions：从 Xcode 10 开始，内存占用过大时，调试器能捕获到 EXC_RESOURCE RESOURCE_TYPE_MEMORY 异常，并断点在触发异常抛出的地方。
+
+Xcode Memory Debugger：Xcode 中可以直接查看所有对象间的相互依赖关系，可以非常方便的查找循环引用的问题。同时，还可以将这些信息导出为 memgraph 文件。
+
+memgraph + 命令行指令：结合上一步输出的 memgraph 文件，可以通过一些指令来分析内存情况。 vmmap 可以打印出进程信息，以及 VMRegions 的信息等，结合 grep 可以查看指定 VMRegion 的信息。 leaks 可追踪堆中的对象，从而查看内存泄漏、堆栈信息等。 heap 会打印出堆中所有信息，方便追踪内存占用较大的对象。 malloc_history 可以查看 heap 指令得到的对象的堆栈信息，从而方便地发现问题。总结： malloc_history ===> Creation； leaks ===> Reference； heap & vmmap ===> Size。
+
+
+
+
+7. 自测题目
+
+一般来说做点题才能加深理解和巩固，所以这里从文章里简单提炼了一些，希望能帮到大家：
+
+什么是冯·诺依曼结构？
+
+什么是冯·诺依曼结构的瓶颈，以及如何突破瓶颈？
+
+存储器分哪两类，分别有什么特点？
+
+为什么使用缓存能提高效率？
+
+什么是物理寻址？什么是虚拟寻址？
+
+虚拟地址翻译过程由谁负责？具体流程是怎样的？
+
+虚拟内存有哪些意义？
+
+什么是内存交换机制？
+
+内存分页有什么意义？
+
+iOS 的内存机制有什么特点？
+
+clean memory、dirty memory、compressed memory 分别是什么？
+
+引起循环引用的本质原因是什么？
+
+weak 和 unowned 的区别是什么？
+
+列举一些不会导致循环引用的闭包场景。
+
+什么是 OOM 崩溃？
+
+检测 OOM 崩溃有哪些常见方法？
+
+OOM 崩溃有哪些常见原因？
 
 
 
