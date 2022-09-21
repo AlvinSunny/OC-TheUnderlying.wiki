@@ -284,16 +284,12 @@ Persion.m
 如果我们只允许外界观察person的name属性,就可以在persion类如下操作,这样外界就只能观察name属性;即使外界注册了对persion其他属性的监听,那么在属性发生改变时也不会触发KVO; 假如想所有属性都不允许监听直接返回NO即可
 
 ```
+
 + (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
-    
-    BOOL automatic = NO;
- 
     if([key isEqualToString:@"name"]) {
-        automatic = YES;
+        return YES;
     }
-    
-    return automatic;
-    
+    return NO;
 }
 
 ```
