@@ -103,7 +103,11 @@ void dispatch_after(dispatch_time_t when, dispatch_queue_t queue,
 }
    
 ```
-答：不会；原因：耗时操作和延迟操作都是在主线程，dispatch_after又是异步，所以耗时操作先执行，在耗时操作没执行完之前时无法暂停来执行其他任务的。
+
+答：不会
+
+原因：耗时操作和延迟操作都是在主线程，dispatch_after又是异步，所以耗时操作先执行，在耗时操作没执行完之前时无法暂停来执行其他任务的。
+
 准确的说：dispatch_after的真正含义是在3秒后把任务添加进队列中，并不是表示在3秒后执行，大部分情况该函数能达到我们的预期，只有在对时间要求非常精准的情况下才可能会出现问题。
 
 
@@ -112,12 +116,14 @@ void dispatch_after(dispatch_time_t when, dispatch_queue_t queue,
 ```
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
   
-  XYHPerson * person = [[XYHPerson alloc] init];
+   XYHPerson * person = [[XYHPerson alloc] init];
+
    dispatch_queue_t queue = dispatch_queue_create("test", DISPATCH_QUEUE_CONCURRENT);
     
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), queue, ^{
         NSLog(@"我是延迟执行-------%@", person);
     });
+
     NSLog(@"耗时任务开始");
     NSInteger count = 0;
     for (long long i = 0; i < 5000000000; i++)
@@ -157,6 +163,7 @@ void dispatch_after(dispatch_time_t when, dispatch_queue_t queue,
 ```
 
 答：person大概在3秒后被释放；这其中dispatch_after的block中再次执行dispatch_after函数；由于在第二次执行延迟操作中对auto变量是强引用，所以person会在该强引用执行后释放；这样的使用我们在开发中经常用到，比如在网络请求时我们的block种需要用到self，一般会在block外部先对其进行一次弱引用，之后再block内部再进行强引用。如下：
+
 ```
  kWeakSelf(self);
   [BRStringPickerView showStringPickerWithTitle:@"" dataSource:list defaultSelValue:@"" isAutoSelect:NO themeColor:kColorFromHex(0x999999) resultBlock:^(id selectValue) {
@@ -166,4 +173,7 @@ void dispatch_after(dispatch_time_t when, dispatch_queue_t queue,
   } cancelBlock:^{
   }];
 ```
+
 总结 ：person什么时候被释放取决于编译器，而编译器的判断依据是看dispatch_after函数里有没有强引用person，如果有，那么强引用的代码什么时候执行完毕什么时候就是释放的时机 ！至于dispatch_after内部再次执行延迟操作、打印输出这些是被看作一个整体的，在这中间有强引用person，所以会在此之后释放。
+
+
