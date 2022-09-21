@@ -76,8 +76,11 @@ static struct __main_block_desc_0 {
 
 
 答：person会在3秒过后被释放(在XYHPerson初始化的时间忽略不计的情况下)；
+
 原因：dispatch_after() 是GCD的API , 且是以block为方法参数的,系统对该block做了copy操作，那么block内部访问的person对象会引用计数器加一，只有在block结束后才会对其引用计数器减一，这个时候person被释放。 
+
 -->dispatch_block_t block：
+
 ```
 void dispatch_after(dispatch_time_t when, dispatch_queue_t queue,
 		dispatch_block_t block);
