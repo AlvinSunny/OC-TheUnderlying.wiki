@@ -5,7 +5,7 @@ KVO的全称是 Key Value  Observing, 俗称“键值监听/观察”,是苹果�
 
 KVO和NSNotification都是iOS中观察者模式的一种运用
 
-KVO可以监听单个属性的变化,也可以监听集合对象的变化,监听集合对象变化时需要通过KVC的mutableArrayValueForkey:等可变代理方法获取集合代理对象,并使用代理对象进行操作,当代理对象的内部对象发生改变时,就会触发KVO的监听方法,集合对象包含NSArray、NSSet、NSDictionary等
+KVO可以监听单个属性的变化,也可以监听集合对象的变化,监听集合对象变化时需要通过KVC的`mutableArrayValueForkey:`、`mutableSetValueForKey:`等可变代理方法获取集合代理对象,并使用代理对象进行操作,当代理对象的内部对象发生改变时,就会触发KVO的监听方法,集合对象包含NSArray、NSSet、NSDictionary等
 
 #### KVO的基本使用
 
