@@ -35,7 +35,7 @@ __NSGlobalBlock__ : __NSGlobalBlock : NSBlock : NSObject
 在ARC环境下，编译器会根据情况自动将栈上的block复制到堆上；比如以下情况：
 ```
 1. block作为函数的返回值时；//Mansory 框架中经常用到
-2. 将block复制给__strong(强)指针时；
+2. 将block赋值给__strong(强)指针时；
 3. block作为 Cocoa API中方法名，含有usingBlock的方法参数时；
 4. block作为 GCD API的方法参数时；
 5. block作为属性声明时；
