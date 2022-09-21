@@ -353,7 +353,7 @@ options指定的NSKeyValueObservingOptioninitial触发的KVO通知是无法被au
 
 > 一对多关系
 
-场景: 假如Persion类有一个数组list,数组中元素是Student类型, Student类有一个age,希望Persion有一个totalSalary属性来计算所有age的和;此时totalAge就依赖list中Student的age属性
+场景: 假如Persion类有一个数组list,数组中元素是Student类型, Student类有一个age,希望Persion有一个totalAge属性来计算所有age的和;此时totalAge就依赖list中Student的age属性
 
 方法一: 遍历数组中所有的Student对其添加关于age属性的监听,并设置context的值为一个特殊标记(比如`static void *totalAgeContext = &totalAgeContext;`),然后在监听方法里处理相关逻辑
 
