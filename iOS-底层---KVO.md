@@ -169,7 +169,7 @@ context优点:嵌套少、性能高、更安全、扩展性强
 
 context注意点: 
 
-如果传入的是一个对象,必须在移除观察者之前持有它的强引用(给对象需要被观察者强引用),否则在监听方法中访问content就可能导致Crash;
+如果传入的是一个对象,必须在移除观察者之前持有它的强引用(观察者需要强引用传入的这个对象,这样才能保证在回调方法中这个对象是可用的),否则在监听方法中访问content就可能导致Crash;
 
 空传NULL而不应该传nil, 因为context接收的是 `void *`指针不是实例对象; 附[iOS中nil 、NULL、Nil 、null、NSNull](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS---nil-、NULL、-Nil-、null、NSNull)
 
