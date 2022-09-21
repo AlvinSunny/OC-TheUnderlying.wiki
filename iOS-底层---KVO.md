@@ -287,11 +287,9 @@ Persion.m
 + (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
     
     BOOL automatic = NO;
-    
+ 
     if([key isEqualToString:@"name"]) {
         automatic = YES;
-    }else {
-        automatic = [super automaticallyNotifiesObserversForKey:key];
     }
     
     return automatic;
