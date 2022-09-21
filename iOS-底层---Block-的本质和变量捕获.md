@@ -103,11 +103,11 @@ typedef void(^AlTextViewHandler)(AlTextView *textView);
 block 本质上就是一个OC对象，而OC对象底层是一个结构体；所以block实际上就是一个结构体。
 
 
-```
+
 
 ### 无参数block 示例代码：
 
-/**
+```
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
 
@@ -120,10 +120,11 @@ int main(int argc, const char * argv[]) {
     }
     return 0;
 }
-*/
+```
 
 通过clang 编译器编译后
 
+```
 block底层结构
 struct __block_impl {
   void *isa;
@@ -204,9 +205,13 @@ int main(int argc, const char * argv[]) {
 ![QQ20200306-153205@2x.png](https://upload-images.jianshu.io/upload_images/4068785-110b7ff016818b97.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 局部变量：
+
 auto 变量        -->  值传递，每定义一个局部变量默认就是auto变量（自动变量）
+
 static 变量      -->  指针传递  （静态变量）
+
 register 变量  -->  建议存储时尽量使用寄存器来存储被修饰的值，很少使用可以不考虑。且和auto变量一样是值传递的
+
 
 ```
         //auto：自动变量，离开作用域就销毁
@@ -302,6 +307,7 @@ struct __XXX__test_block_impl_0 {
 
 
 > 下面test方法中存在捕获吗 ？如果存在，捕获方式是什么 ？捕获的对象是哪个 ？为什么 ？
+
 ```
 - (void)test
 {
@@ -313,14 +319,17 @@ struct __XXX__test_block_impl_0 {
 
 ```
 
-答 ：存在捕获；捕获的方式指针捕获；捕获的是self也就是当前类。
+答：存在捕获；捕获的方式指针捕获；捕获的是self也就是当前类。
+
 原因：_name 是成员变量，成员变量的访问是通过self; 本质上_name 的访问是 self ->name ;就是说需要先拿到self当前对象，通过self找到name进行访问。
 
 > 接着上面的把_name 改为 self.name ,同样的问题结果一样吗 ？
 
-答 ：和_name 相同，因为只要用到了self 就一定会捕获的。再换成是[self name]也是一样。
+答：和_name 相同，因为只要用到了self 就一定会捕获的。再换成是[self name]也是一样。
 
 
 >如何判断block 会不会捕获外部变量 ？
 
 答 ：判断该变量是不是局部变量，如果是就肯定会被捕获；只是有值捕获和指针捕获的区别；全局变量是不会被捕获的 ！
+
+
