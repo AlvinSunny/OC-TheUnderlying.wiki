@@ -1,5 +1,5 @@
 
-###所以首先我们介绍一下什么是指针？
+首先我们介绍一下什么是指针？
 
 指针其实是一个内存地址，对于一个内存单元来说，单元的地址即为指针
 
@@ -10,9 +10,11 @@
 产生原因：[野指针](https://baike.baidu.com/item/野指针/9654046?fr=aladdin)主要是因为这些疏忽而出现的[删除](https://baike.baidu.com/item/%E5%88%A0%E9%99%A4/13020275)或申请访问受限[内存](https://baike.baidu.com/item/%E5%86%85%E5%AD%98)[区域](https://baike.baidu.com/item/%E5%8C%BA%E5%9F%9F)的指针。
 
 1. 指针变量未初始化
+
 任何[指针变量](https://baike.baidu.com/item/%E6%8C%87%E9%92%88%E5%8F%98%E9%87%8F)刚被创建时不会自动成为NULL指针，它的缺省值是随机的，它会乱指一气。所以，指针变量在创建的同时应当被初始化，要么将指针设置为NULL，要么让它指向合法的内存。如果没有初始化，编译器会报错“ ‘point’ may be uninitialized in the function ”。
 
 2. 指针指向的内存释放后之后 指针却未置空 
+
 有时[指针](https://baike.baidu.com/item/%E6%8C%87%E9%92%88)在free或delete后未赋值 NULL，便会使人以为是合法的。别看free和delete的名字（尤其是delete），它们只是把指针所指的内存给释放掉，但并没有把指针本身干掉。此时指针指向的就是“垃圾”内存。释放后的指针应立即将指针置为NULL，防止产生“野指针”,  `这种情况也叫悬垂指针或迷途指针` ，如此可以看出悬垂指针是野指针的其中一种情况
 
 `悬垂指针`：指针指向的内存已经被释放了 但是指针还存在 这就是一个 悬垂指针 或者说 迷途指针
@@ -24,36 +26,20 @@
 
 `二级指针`：指针变量也是变量，是变量就有地址，二级指针就可以存放指针变量的地址
 
-###一级指针和二级指针的区别：
-一级指针直接访问内容
-二级指针间接访问内容
-一级指针的内存首地址
-二级指针指向一级指针地址
+### 一级指针和二级指针的区别：
+
+- 一级指针直接访问内容
+- 二级指针间接访问内容
+- 一级指针的内存首地址
+- 二级指针指向一级指针地址
 
 在MRC下，二级指针类型定义为属性、成员变量或者参数都是可行的
+
 在ARC下，二级指针类型则不能定义为属性或成员变量，但是可以作为参数传递
 
 关于 [多级指针](https://blog.csdn.net/OMGMac/article/details/122152963) 
 
-转发关于[空指针](https://www.jianshu.com/p/8b84edc958aa)应用：
-
-`nil`：指向一个对象的空指针,对objective c id 对象赋空值.
-`Nil`：在iOS中，Nil完全等同于nil
-`Null`:  nil == Nil == Null 所以它们在object-c中是可以通用的 
-`NULL`：指向其他类型（如：基本类型、C类型）的空指针, 用于对非对象指针赋空值.
-`NSNull`：在集合对象中，表示空值的对象.
-
-`nil` 在Objective-C中用于id类型的对象
-NSString *str = nil;
-NSURL *url = nil;
-id object = nil;
-
-`Nil` 指向一个类的指针为空,在Objective-C中用于Class类型的对象
-`NULL` 指向C类型的指针为空
-
-用于对非对象指针赋空值简单举例:
-int *intA = NULL;
-char *charC = NULL;
-struct structStr = NULL;
-
 `坏内存访问`：尝试访问一个不可用内存就是坏内存访问
+
+[iOS - nil、NULL、Nil、null、NSNull](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS---nil-、NULL、-Nil-、null、NSNull)
+
