@@ -66,6 +66,7 @@ null
 >2. 写在方法里作为局部变量
 
 声明格式：返回值 (^block名称)(参数) =  ^ 返回值(参数)
+
 ```
  - (IBAction)test1:(id)sender {
     
@@ -77,11 +78,13 @@ null
     testBlock(@"1");
 }
 ```
+
 >3. 自定义作为方法参数。
 
 声明格式：typedef 返回格式(^block名字)(参数)
 
 示例
+
 ```
 typedef void(^AlTextViewHandler)(AlTextView *textView);
 
@@ -94,14 +97,16 @@ typedef void(^AlTextViewHandler)(AlTextView *textView);
 }
 
 ```
-##Block 底层
+
+### Block 底层
 
 block 本质上就是一个OC对象，而OC对象底层是一个结构体；所以block实际上就是一个结构体。
 
 
 ```
 
-##无参数block 示例代码：
+### 无参数block 示例代码：
+
 /**
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
@@ -192,7 +197,7 @@ int main(int argc, const char * argv[]) {
 ![QQ20200306-211850@2x.png](https://upload-images.jianshu.io/upload_images/4068785-1e213ba4756f9ec4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 
-##有参数 block 示例代码：
+### 有参数 block 示例代码：
 
 变量捕获 (capture)
 
@@ -226,6 +231,7 @@ NSLog输出结果
 ![QQ20200306-154654@2x.png](https://upload-images.jianshu.io/upload_images/4068785-1e8b7e6f823e107a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 编译后的执行逻辑
+
 ```
 
 struct __test_block_impl_0 {
