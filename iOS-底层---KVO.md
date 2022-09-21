@@ -90,7 +90,7 @@ iOS9之前使用通知需要在dealloc调移除监听者的方法removeobserver:
 
 - 监听集合对象的改变,需要通过KVC的mutableArrayValueForKey:等方法获得代理对象,并使用代理对象进行操作,当代理对象内部发生改变时就会触发KVO,集合对象包含NSMutableArray和NSMutableSet(注意:直接(没有获取代理)对集合对象进行操作改变,不会触发KVO)
 
-- 直接给集合对象赋值为nil,但如果重写`automaticallyNotifiesObserversForKey`方法并返回`NO`就无法触发了
+- 直接给集合对象赋值为nil会触发KVO监听回调(因为这就是在修改集合这个属性呀), 但如果重写`automaticallyNotifiesObserversForKey`方法并返回`NO`就无法触发了
 
 > 手动触发
 
