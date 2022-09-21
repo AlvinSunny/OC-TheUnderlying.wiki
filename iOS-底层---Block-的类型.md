@@ -1,5 +1,5 @@
 
-##block的类型
+### block的类型
 
 block 有三种类型，可以通过调用class方法或者isa指针查看具体类型，但最终所有的都是继承自NSBlock。而NSBlock 继承自NSObject !
 
@@ -41,7 +41,7 @@ __NSGlobalBlock__ : __NSGlobalBlock : NSBlock : NSObject
 5. block作为属性声明时；
 ```
 
-## 应用程序中 block 的内存分配
+### 应用程序中 block 的内存分配
 
 ![QQ20200306-222711@2x.png](https://upload-images.jianshu.io/upload_images/4068785-cb613be6e9260eec.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -76,7 +76,7 @@ __NSMallocBlock__[调用copy](https://www.jianshu.com/p/e18790aaa24f)还是在�
 
 ```
 
-##疑问
+### 疑问
 
 > 下面代码中的FuncPtr指向的方法是放在那里 ？
 
