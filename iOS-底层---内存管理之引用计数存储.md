@@ -1,5 +1,5 @@
 
-##写在前面：
+写在前面：
 
 自从64位操作系统以后，引用计数被直接存储在优化过的ISA(`共用体`)指针的`extra_rc`中，`extra_rc`拥有19位的内存来存储引用计数减一，
 随着持有者的增多引用计数也随之增大，当引用计数值过大，`extra_rc`中无法存储时，就会把大于extra_rc的值存储到一个`SideTable`类的`refcnts`属性中；获取时先取出extra_rc + refcnts 计算后返回
@@ -23,13 +23,13 @@ struct SideTable {
 - `refcnts`: 是Reference Counting的简写，是一个存放着对象引用计数的`散列表`；
 - `weak_table` : 散列表, 存储指向OC对象弱引用指针
 
->这一顿操作猛如虎，我咋还晕着呢 ？SideTable到底是个啥 ？
+> 这一顿操作猛如虎，我咋还晕着呢 ？SideTable到底是个啥 ？
 
 不要慌！不要慌！不要慌！😁😁😁😁😁😁😁
 
 - 为了管理程序中所有对象的`引用计数`和`weak指针`，runtime创建了一个全局的`SideTables`，虽然名字后面有个"s"不过他其实是一个全局的[Hash](https://link.jianshu.com?t=http%3A%2F%2Fbaike.baidu.com%2Flink%3Furl%3D7FG7NJyFBiice70Ib-WBBEirge0CDvMcc_TsgKQWc5X9OMS_rLARGjoaRtVc_Bz59FwAQ31Dci_McEk1F5k-Na)表，里面的内容装的都是**`SideTable`**结构体而已。它使用对象的**`内存地址当它的key`**。来管理引用计数和weak指针。
 
->获取一个OC对象的引用计数方法是什么 ？
+> 获取一个OC对象的引用计数方法是什么 ？
 
 MRC环境下直接调用对象的`retaionCount`方法获取
 
@@ -48,7 +48,7 @@ ARC环境使用`CoreFoundation中`的`CFGetRetainCount()`获取
 CFIndex CFGetRetainCount(CFTypeRef cf);
 ```
 
-##有存储肯定也有擦除
+## 有存储肯定也有擦除
 
 擦除的具体实现在runtime底层源码的NSObject.mm文件的：`void objc_object::clearDeallocating_slow()`中
 
@@ -86,7 +86,8 @@ objc_object::clearDeallocating_slow()
 }
 ```
 
-###用lldb打印一个对象的引用计数
+### 用lldb打印一个对象的引用计数
+
 ```
 NSObject *obj = [[NSObject alloc] init];
 在obj实例化后打断点，并在lldb中输出isa来验证：
