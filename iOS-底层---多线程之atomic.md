@@ -185,7 +185,7 @@ dispatch_queue_t queue = dispatch_queue_create("jjjj", DISPATCH_QUEUE_CONCURRENT
             NSLog(@"%@",[NSThread currentThread]);
             // 会崩溃，objc_release方法调用野指针 EXC_BAD_ACCESS
             self.name = [NSString stringWithFormat:@"name:%ld", i];
-           // nonatomic 没有加同步锁，所以在一个线程release了，又在另一个线程release，就造成多次release
+           // nonatomic 没有加同步锁，所以在一个线程release了，又在另一个线程release，就造成多次release(过度释放)
            // atomic 可以避免这种现象
       
         });
