@@ -22,7 +22,7 @@
 
 [Reactor](https://www.jianshu.com/p/86436c70bc43)
 
-##pthread_rwlock 使用
+***pthread_rwlock 使用***
 
 ```
 //1. 声明
@@ -57,7 +57,7 @@
 
 ```
 
-##dispatch_barrier_async 使用
+***dispatch_barrier_async 使用***
 
 
 ```
