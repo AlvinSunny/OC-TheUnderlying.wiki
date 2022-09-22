@@ -23,11 +23,11 @@
 
 11> `dealloc` : 控制器引用计数为0
 
-###控制器跳转
+### 控制器跳转
 
 当push下一个控制器时，两个控制器的生命周期方法是交替调用的，以保证流畅性和很好的用户体验；
 
-####ViewController1跳ViewController2 
+#### ViewController1跳ViewController2 
 
 ```
 ViewController2 - loadView   加载控制器view
@@ -40,7 +40,7 @@ ViewController1 - viewDidDisappear    完全消失
 ViewController2 - viewDidAppear    完全出现
 ```
 
-####ViewController2跳回ViewController1
+#### ViewController2跳回ViewController1
 
 ```
 ViewController2 - viewWillDisappear     控制器即将消失
@@ -64,7 +64,7 @@ ViewController2 - viewDidLayoutSubviews     布局子控件完成
 ViewController2 - viewDidAppear    显示视图完成
 ```
 
-###生命周期方法详解：
+### 生命周期方法详解：
 
 `loadView`: 
 若控制器有关联的Nib文件，该方法会从Nib文件中加载view ,如果没有且实现[super loadView] 则创建空白UIView对象
