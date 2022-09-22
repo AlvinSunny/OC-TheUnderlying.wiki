@@ -8,9 +8,10 @@
 
 ![引用计数存储.png](https://upload-images.jianshu.io/upload_images/4068785-b43923316b00c092.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
->SideTable本质上是一个结构体，如下图：
+> SideTable本质上是一个结构体，如下图：
 
 - 源码定义
+
 ```
 struct SideTable {
     spinlock_t slock;             
@@ -27,7 +28,7 @@ struct SideTable {
 
 不要慌！不要慌！不要慌！😁😁😁😁😁😁😁
 
-- 为了管理程序中所有对象的`引用计数`和`weak指针`，runtime创建了一个全局的`SideTables`，虽然名字后面有个"s"不过他其实是一个全局的[Hash](https://link.jianshu.com?t=http%3A%2F%2Fbaike.baidu.com%2Flink%3Furl%3D7FG7NJyFBiice70Ib-WBBEirge0CDvMcc_TsgKQWc5X9OMS_rLARGjoaRtVc_Bz59FwAQ31Dci_McEk1F5k-Na)表，里面的内容装的都是**`SideTable`**结构体而已。它使用对象的**`内存地址当它的key`**。来管理引用计数和weak指针。
+- 为了管理程序中所有对象的`引用计数`和`weak指针`，runtime创建了一个全局的`SideTables`，虽然名字后面有个"s"不过他其实是一个全局的[Hash](https://link.jianshu.com?t=http%3A%2F%2Fbaike.baidu.com%2Flink%3Furl%3D7FG7NJyFBiice70Ib-WBBEirge0CDvMcc_TsgKQWc5X9OMS_rLARGjoaRtVc_Bz59FwAQ31Dci_McEk1F5k-Na)表，里面的内容装的都是`SideTable`结构体而已。它使用对象的`内存地址当它的key`。来管理引用计数和weak指针。
 
 > 获取一个OC对象的引用计数方法是什么 ？
 
@@ -39,6 +40,7 @@ MRC环境下直接调用对象的`retaionCount`方法获取
 所以您不太可能从这个方法中获得有用的信息。
 - (NSUInteger)retainCount OBJC_ARC_UNAVAILABLE;
 ```
+
 注意：只有在对象没有被添加在自动缓存池且没有被其他框架引用的情况下，返回的值才绝对有效
 
 ARC环境使用`CoreFoundation中`的`CFGetRetainCount()`获取
