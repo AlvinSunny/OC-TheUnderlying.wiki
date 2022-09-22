@@ -136,11 +136,16 @@ ViewController2 - dealloc
 
 ```
 ViewController2 - loadView
+ViewController2 - viewDidLoad
 ViewController2 - loadView
+ViewController2 - viewDidLoad
 ViewController2 - loadView
+ViewController2 - viewDidLoad
 ViewController2 - loadView
+ViewController2 - viewDidLoad
 ........死循环
 ViewController2 - loadView
+ViewController2 - viewDidLoad
 崩溃 Thread 1: EXC_BAD_ACCESS (code=2, address=0x7ff7b3f4aff8)
 ```
 
