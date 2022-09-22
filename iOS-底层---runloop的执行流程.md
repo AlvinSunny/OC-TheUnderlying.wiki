@@ -1,5 +1,5 @@
 
-##来看看RunLoop在main函数中调用
+### 来看看RunLoop在main函数中调用
 
 ```
 int main(int argc, char * argv[]) {
@@ -10,7 +10,7 @@ int main(int argc, char * argv[]) {
 }
 ```
 
-<sub>`RunLoop的底层实现是纯C语言的；`</sub>
+RunLoop的底层实现是纯C语言的
 
 - 官方给出的流程图
 
