@@ -41,13 +41,13 @@
 
 - NSRecersiveLock:对pthread_mutex(recersive)递归锁的OC封装
 
-这几个OC的锁可以设置尝试加锁的等待时间, 等待时间内锁被放开就可以进行加锁了返回YES  没有被放开就加锁失败 返回NO
-
 - @synchronized: 对pthread_mutex(recersive) 递归锁的封装
 
 - 读写锁: pthread_rw_lock、pthread_re_lock, 多读单写
 
->线程同步策略
+ 锁在使用时可以尝试加锁,不过OC封装的锁支持设置等待时间,等待时间内锁被放开就可以进行加锁了返回YES,没有被放开就加锁失败 返回NO
+
+> 线程同步策略
 
 - dispatch_barrier_async: 异步栅栏函数, 注意栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
 - dipatch_queue(DISPATCH_QUEUE_SERIAL) 串行队列
@@ -100,7 +100,7 @@ NSConditionLock                                               条件锁
 推荐使用`dispatch_semaphore (ios 4开始)`、`pthread_mutex`、
 `os_unfair_lock`  从 IOS10开始，所以如果老版本不建议使用
 
-## OSSpinLock 自旋锁
+ ***OSSpinLock 自旋锁***
 
 > 使用介绍：
 
@@ -123,20 +123,19 @@ NSConditionLock                                               条件锁
 
 解决这种情况需要把忙等改为休眠，就是等待的这个线程让他休眠；而这种技术在`os_unfair_lock`中实现了！
 
-##os_unfair_lock 互斥锁的一种
+***os_unfair_lock 互斥锁的一种***
 
 - os_unfair_lock用于取代不安全的OSSpinLock，从IOS10开始才支持
 - 从底层调用看，等待os_unfair_lock锁的线程会处于休眠状态，并非忙等
 - 属于low-level lock(低级锁) ，特点等不到锁就休眠
 
->使用介绍：
+> 使用介绍：
 
 - 需要导入头文件#imorpt <os/lock.h>
 
 ![WX20200408-213908@2x.png](https://upload-images.jianshu.io/upload_images/4068785-b9d3f8c36b96473a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-
-## dispatch_semaphore 信号量 
+ ***dispatch_semaphore 信号量***
 
 - 信号量的初始值，可以用来控制线程的`并发访问的最大数量`;NSOperationQueue的maxConcurrentOperationCount也可以做到
 - 信号量的初始值为1，代表同时只允许1条线程访问资源，保证线程同步
@@ -194,7 +193,7 @@ dispatch_semaphore_signal(semaphore);
 
 ```
 
-## pthread_mutex 
+***pthread_mutex***
 
 - pthread开头的都是跨平台在Linux、unix、Windows、IOS都可以使用
 - mutex 叫做“互斥锁”，等待锁的线程会处于休眠状态
@@ -215,7 +214,7 @@ dispatch_semaphore_signal(semaphore);
 
 - 需要导入头文件#import <pthread.h>
 
-##普通锁 PTHREAD_MUTEX_DEFAULT
+***普通锁 PTHREAD_MUTEX_DEFAULT***
 
 ```
 - (void)__initMutex:(pthread_mutex_t *)mutex
@@ -245,13 +244,13 @@ dispatch_semaphore_signal(semaphore);
 
 ```
 
-###递归锁 pthread_mutex(recursive)  PTHREAD_MUTEX_RECURSIVE
+***递归锁 pthread_mutex(recursive)***  PTHREAD_MUTEX_RECURSIVE
 
 ![递归锁@2x.png](https://upload-images.jianshu.io/upload_images/4068785-0378ed2ded541772.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 注意：递归锁允许同一个线程对一把锁进行重复加锁
 
-###条件锁
+***条件锁***
 
 ![条件锁@2x.png](https://upload-images.jianshu.io/upload_images/4068785-0f4e9d1f20505729.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -334,13 +333,13 @@ dispatch_semaphore_signal(semaphore);
 
 ```
 
-## dispatch_queue(DISPATCH_QUEUE_SERIAL)
+***dispatch_queue(DISPATCH_QUEUE_SERIAL)***
 
 - 直接使用GCD的串行队列，也是可以实现线程同步的
 
 ![串行队列.png](https://upload-images.jianshu.io/upload_images/4068785-c3ea184df86d5673.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-##NSLock、 NSRecursoveLock 
+***NSLock、 NSRecursoveLock*** 
 
 - `NSLock`是对`mutex普通锁`的一个OC版本封装，说白了就是普通互斥锁！
 - `NSRecursiveLock`也是对`mutex recursove(递归锁)`的OC版本封装，API跟NSLock基本一致
@@ -374,15 +373,14 @@ dispatch_semaphore_signal(semaphore);
 
 ```
 
-## NSCondition
-
+***NSCondition***
 
 - NSCondition是对`mutex`和`cond`的OC版本封装,说白了就是条件锁
-
 
 ![NSCondition.png](https://upload-images.jianshu.io/upload_images/4068785-67f1805ff5c9f148.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 > 常用方法解读
+
 ```
 //等待
 - (void)wait;
@@ -395,6 +393,7 @@ dispatch_semaphore_signal(semaphore);
 ```
 
 - 示例代码
+
 ```
 - (instancetype)init
 {
@@ -452,11 +451,11 @@ dispatch_semaphore_signal(semaphore);
 }
 ```
 
-## NSConditionLock 
+***NSConditionLock*** 
+
 - NSConditionLock是对NSCondition的进一步封装，可以设置具体的`条件值`；本质上还是条件锁
 
 ![NSConditionLock.png](https://upload-images.jianshu.io/upload_images/4068785-7af71509f2cca2e3.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-
 
 可以实现线程间的依赖，类似NSOperationQueue的依赖；
 
@@ -509,7 +508,7 @@ dispatch_semaphore_signal(semaphore);
 }
 ```
 
-##@synchronized
+***@synchronized***
 
 - @synchronized是对mutex递归锁(pthread_mutex(recursive))的封装
 - 源码查看：objc4中的objc-sync.mm文件
@@ -529,7 +528,7 @@ SyncData *data = sDataLists[obj].data
 data->mutex.lock()
 ```
 
-##自旋锁、互斥锁比较
+***自旋锁、互斥锁比较***
 
 - 临界区：加锁和解锁中间的代码区域
 
