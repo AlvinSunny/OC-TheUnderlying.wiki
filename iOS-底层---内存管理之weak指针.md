@@ -1,9 +1,9 @@
 
-###先让我们来看看SideTable的结构图
+### 先让我们来看看SideTable的结构图
 
 ![SideTable的结构图.png](https://upload-images.jianshu.io/upload_images/4068785-14a0192a1309ed50.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-##weak指针底层实现源码分析
+## weak指针底层实现源码分析
 
 
 需要通过dealloc的内部实现，查看对象释放过程来了解；
@@ -123,7 +123,7 @@ NEVER_INLINE void objc_object::clearDeallocating_slow()
 ```
 
 
-`##weak_clear_no_lock函数` 的实现
+`weak_clear_no_lock函数` 的实现
 
 ``` 
 
@@ -223,6 +223,7 @@ weak_entry_for_referent(weak_table_t *weak_table, objc_object *referent)
 ```
 
 总结： 在确定有弱引用时
+
 - 第一步：调用`weak_entry_for_referent函数`，传入`全局弱引用表`和`当前对象`；获取`weak_entry_t `
 - 第二步：从`weak_entry_t`的 `referrers属性` 中找到弱引用持有者`放进数组`
 - 第三步：for循环取出弱引用持有者赋值为` nil`
@@ -251,7 +252,7 @@ weak_entry_for_referent(weak_table_t *weak_table, objc_object *referent)
 - `__weak`用于修饰`指针变量`, `weak`用于属性声明`OC对象`  
 - __weak 指向的对象销毁时，会自动让指针置为`nil`；weak指向的对象一旦释放了，ARC会及时通过运行时从该对象的弱引用表中找到weak指针并`移除`。
 
-###总结
+### 总结
 
 嫌上面的内容太多,那就看简化版的
 - `runtime`维护了一个`weak表`，用于存储指向某个对象的`所有weak指针`。
