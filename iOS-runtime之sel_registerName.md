@@ -1,10 +1,10 @@
->本文源自本人的学习记录整理与理解，其中参考阅读了部分优秀的博客和书籍，尽量以通俗简单的语句转述。引用到的地方如有遗漏或未能一一列举原文出处还望见谅与指出，另文章内容如有不妥之处还望指教，万分感谢。
 
 这篇文章源自一次关于```@[].mutableCopy```和```[NSMutableArray array]```区别的讨论
 
 - MRC环境下的区别：
 
-像这种 [NSMutableArray array] 类方法，array 啥的，初始化的时候会调用 autorelease，会找合适的时机进行释放，可以理解为：
+像这种 [NSMutableArray array] 类方法，array 啥的，初始化的时候会调用 autorelease，会找合适的时机进行释放，可以理解为:
+
 - ```[[[NSMutableArray alloc] init] autorelease]```  半自动管理内存
 - ```@[].mutableCopy ```不会调用 autorelease ，需要手动管理内存。
 
@@ -12,9 +12,9 @@
 
 直接来看两者在运行时执行的源码：
 
-###@[].mutableCopy：
-```
+### @[].mutableCopy：
 
+```
 (void *)objc_msgSend(
                      (NSArray *(*)(Class, SEL, ObjectType  _Nonnull const * _Nonnull, NSUInteger))(void *)objc_msgSend
                      (objc_getClass("NSArray"), 
@@ -36,7 +36,8 @@
                       sel_registerName("mutableCopy")
                      );
 ```
-###[NSMutableArray array] 
+
+### [NSMutableArray array] 
 
 ```
 (void *)objc_msgSend(
@@ -48,14 +49,16 @@
 ```sel_registerName的内部实现```
 
 
-###sel_registerName  内部调用__sel_registerName
+### sel_registerName 内部调用__sel_registerName
 
 1. selLock锁是否可用
 2. 判断方法明是否存在，不存在返回0
 3. 搜索这个方法是否创建过，如果是就直接返回，这也变相说明 @selector(selector) 同名方法的函数地址相同
 4. 没有就创建(sel_alloc)并返回，过程中用到了条件锁conditional_mutex
-5. namedSelectors ：方法集合,内部存储了一个个哈希表
+5. namedSelectors：方法集合,内部存储了一个个哈希表
+
 ```
+
 static SEL __sel_registerName(const char *name, bool shouldLock, bool copy) {
     SEL result = 0;
     
@@ -71,7 +74,7 @@ static SEL __sel_registerName(const char *name, bool shouldLock, bool copy) {
     if (result) return result;
     
     conditional_mutex_locker_t lock(selLock, shouldLock);
-   //从这行代码可以看出 namedSelectors是一个集合，存储的元素是哈希  表；通过insert插入
+   //从这行代码可以看出 namedSelectors是一个集合，存储的元素是哈希表；通过insert插入
     auto it = namedSelectors.get().insert(name);
     if (it.second) {
         // No match. Insert.
@@ -79,9 +82,11 @@ static SEL __sel_registerName(const char *name, bool shouldLock, bool copy) {
     }
     return (SEL)*it.first;
 }
+
 ```
 
 扩展：
+
 ```
 
 static objc::ExplicitInitDenseSet<const char *> namedSelectors;
