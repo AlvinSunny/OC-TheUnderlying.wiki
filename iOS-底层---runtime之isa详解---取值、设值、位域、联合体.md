@@ -1,5 +1,5 @@
 
->要想学习Runtime，首先要了解它底层的一些数据结构，比如isa指针
+要想学习Runtime，首先要了解它底层的一些数据结构，比如isa指针
 
 在arm64架构之前，isa就是一个普通的指针，存储着Class、Meta-Class对象的内存地址,从arm64架构开始，对isa进行了优化，变成了一个联合体(`union`)结构，还使用位域来存储更多的信息；至此isa需要进行一次位运算(`&ISA_MASK`)才能计算出真实地址
 
@@ -591,7 +591,7 @@ isa作用:  用来查找类对象、元类对象(实例对象的isa指向类对�
 - `shiftcls`  类对象内存地址或者元类对象内存地址信息等
  其中`shiftcls`占用了33位,用来专门存储地址值
 - `extra_rc`  占用了19位,rc是`Reference Counting`的简写,代表`引用计数`; 里面存储的值是对象的引用计数减一
-- `has_sidetable_rc` 引用计数是否过大无法存储在ISA中，如果是，那么引用计数会存储在一个叫`SideTable`的类的`refcnts`属性中
+- `has_sidetable_rc` 引用计数是否过大(大于2^18+1)无法存储在ISA中，如果是，那么引用计数会存储在一个叫`SideTable`的类的`refcnts`属性中
 - `unused`  是否可用
 - `magic` 用于在调试时分辨对象是否未完成初始化
 
@@ -601,7 +601,59 @@ isa作用:  用来查找类对象、元类对象(实例对象的isa指向类对�
 
 - 一个对象被初始化出来引用计数默认是1，引用计数的值是存储在对象本身的ISA中的；减去这个1是不是直接就得到了持有该对象的数量 ？直接把减一后的值存进去更合理
 - 减一后数值就会相对变小，而且引用计数是在不断变化的，有限内存下存储越小的值，就意味着越节省空间
-- 当extra_rc为0时就表示，这个对象将要被释放了。0这个值可能会在其他地方被当做标记来用(个人猜测)；
-##注意这里是否优化过、设置过表达的意思是：只要有过就算，而不是现在有没有；只要有过就会有值。
+- 当extra_rc为0时就表示，这个对象将要被释放了。0这个值可能会在其他地方被当做标记来用(个人猜测)
+
+## 注意这里是否优化过、设置过表达的意思是：只要有过就算，而不是现在有没有；只要有过就会有值。
+
+
+> 关于deallocating
+
+objc_object的rootIsDeallocating()函数
+
+```
+inline bool objc_object::rootIsDeallocating() {
+    //1.标记指针直接false
+    if (isTaggedPointer()) return false; 
+    //2.优化过的isa
+    if (isa.nonpointer) return isa.isDeallocating();
+    //3.没优化过的isa
+    return sidetable_isDeallocating();
+}
+```
+
+isa的isDeallocating()函数实现: isa中的引用计数为0且没有过大
+
+```
+bool isDeallocating() {
+   return extra_rc == 0 && has_sidetable_rc == 0;
+}
+```
+
+sidetable 的 sidetable_isDeallocating()函数实现
+ 
+```
+bool objc_object::sidetable_isDeallocating()
+{   
+    取出SideTable
+    SideTable& table = SideTables()[this];
+
+    // NO SPINLOCK HERE
+    // _objc_rootIsDeallocating() is called exclusively by _objc_storeWeak(), 
+    // which already acquired the lock on our behalf.
+
+
+    // fixme can't do this efficiently with os_lock_handoff_s
+    // if (table.slock == 0) {
+    //     _objc_fatal("Do not call -_isDeallocating.");
+    // }
+
+    //查找引用计数map 
+    RefcountMap::iterator it = table.refcnts.find(this);
+         
+    return (it != table.refcnts.end()) && (it->second & SIDE_TABLE_DEALLOCATING);
+
+}
+
+```
 
 
