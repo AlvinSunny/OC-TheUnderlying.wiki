@@ -37,7 +37,7 @@ typedef struct objc_selector  *SEL
 
 可以通过@selector()和sel_registerName()获得
 
-可以通过selgetName()和NSStringFromSelector()转成字符串
+可以通过sel_getName()和NSStringFromSelector()转成字符串
 
 不同类中相同名字的方法，所对应的方法选择器是相同的,地址值一样
 
