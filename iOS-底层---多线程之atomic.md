@@ -185,14 +185,18 @@ dispatch_queue_t queue = dispatch_queue_create("jjjj", DISPATCH_QUEUE_CONCURRENT
             NSLog(@"%@",[NSThread currentThread]);
             // 会崩溃，objc_release方法调用野指针 EXC_BAD_ACCESS
             self.name = [NSString stringWithFormat:@"name:%ld", i];
-           // nonatomic 没有加同步锁，所以在一个线程release了，又在另一个线程release，就造成多次release(过度释放)
-           // atomic 可以避免这种现象
-      
+     
         });
 
      }
 
 ```
+
+字符串(非小对象存储时)会崩溃, 报objc_release方法调用野指针`EXC_BAD_ACCESS`, 
+如果代码改为 `self.name = [NSString stringWithFormat:@"%ld", i];`循环103330次就不会有问题
+
+- nonatomic 没有加同步锁，所以会在一个线程release了，又在另一个线程release，就造成多次release(过度释放)
+- atomic 可以避免这种现象
 
 第二段代码
 
@@ -203,7 +207,7 @@ dispatch_queue_t queue = dispatch_queue_create("jjjj", DISPATCH_QUEUE_CONCURRENT
     self.list = [NSMutableArray array];
     for (NSInteger i = 0; i < 103330; i++) {
         dispatch_async(queue, ^{
-            //原因: addObject这个操作不是线程安全的
+            //原因: addObject这个操作不是线程安全的 Thread 9: signal SIGABRT
             [self.list addObject:[NSString stringWithFormat:@"name%ld",(long)i]];
         });
      }
