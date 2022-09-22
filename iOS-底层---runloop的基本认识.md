@@ -1,17 +1,19 @@
 
 `iOS`系统中有两个关于`Runloop`的对象：`NSRunLoop` 和 `CFRunLoopRef`
-`NSRunloop`是Foundation框架提供的，是对CoreFoundation框架提供的`CFRunloopRef`的封装。
-`CoreFoundation提供的是纯C语言的API，都是线程安全的，Foundation不是线程安全的。`
-IOS 中Foundation是不开源的；
-iOS 中RunLoop是开源的，在`CoreFoundation`的开源代码中，可以在这里下载：[RunLoop源码](https://link.jianshu.com?t=http://opensource.apple.com/tarballs/CF/)
 
-##什么是`RunLoop` ？
+`NSRunloop`是Foundation框架提供的，是对CoreFoundation框架提供的`CFRunloopRef`的封装
+
+`CoreFoundation提供的是纯C语言的API，都是线程安全的，Foundation不是线程安全的。`iOS中Foundation是不开源的
+
+iOS中RunLoop是开源的，在`CoreFoundation`的开源代码中，可以在这里下载：[RunLoop源码](https://link.jianshu.com?t=http://opensource.apple.com/tarballs/CF/)
+
+## 什么是`RunLoop` ？
 
 RunLoop顾名思义就是运行循环，是在程序运行中循环做一些事情；有五种状态七种模式
 
-##RunLoop的基本作用是什么？有什么意义？系统中在那些地方有用到它 ？实际开发中会有哪些应用 ？
+## RunLoop的基本作用是什么？有什么意义？系统中在那些地方有用到它 ？实际开发中会有哪些应用 ？
 
->一般多用于以下几种场景：
+> 一般多用于以下几种场景：
 
 - 基本作用：
      - 保持程序的持续运行
@@ -34,7 +36,7 @@ RunLoop顾名思义就是运行循环，是在程序运行中循环做一些事�
     - 监控应用卡顿
     - 性能优化
 
->RunLoop对象简单使用
+> RunLoop对象简单使用
 
 ```
 //获得当前线程的RunLoop对象
@@ -58,7 +60,7 @@ CFRunLoopGetMain()
 注意：`子线程默认不会开启RunLoop需要注意`
 
 
->GCD函数能单独实现线程保活吗 ？
+> GCD函数能单独实现线程保活吗 ？
 
 不能够的，GCD是开辟多线程执行任务，同时能够保证线程安全；就算GCD有相关API可以控制线程生命周期，本质上还是因为GCD内部用到了Runloop。线程的生命周期控制只有通过RunLoop技术才能实现。
 
