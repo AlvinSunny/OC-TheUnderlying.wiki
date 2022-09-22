@@ -21,7 +21,7 @@
 - 采用线程同步技术(同步：协同步调，按预定的先后次序进行)
 - 常见的线程同步技术是：1.对访问过程加锁 2.线程同步策略
 
-> iOS可以用的锁
+> iOS可以用的五种锁:自旋锁、互斥锁、条件锁、递归锁、读写锁
 
 - OSSpinLock: 自旋锁 是一个高级锁 有任务就执行任务 没有任务就进入忙等状态, 多用于处理预计等待锁的时间很短且临界区竞争少的场景 缺点会引起优先级反转导致死锁 目前已不太安全
 
@@ -45,25 +45,25 @@
 
 - @synchronized: 对pthread_mutex(recersive) 递归锁的封装
 
-- 读写锁:
-
-pthread_rw_lock  pthread_re_lock, 多读单写
-
-dispatch_barrier_async:  异步栅栏函数, 注意栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
+- 读写锁: pthread_rw_lock、pthread_re_lock, 多读单写
 
 >线程同步策略
 
+- dispatch_barrier_async: 异步栅栏函数, 注意栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
 - dipatch_queue(DISPATCH_QUEUE_SERIAL) 串行队列
 - dipatch_semaphore 信号量, 当信号量大于0时 减一执行任务 执行完任务在加一, 当信号量等于0时就等待  dispatch_semaphore_wait
 - dispatch_group 组队列:
-
  dispatch_group_enter 用于添加对应任务组中的未执行完毕的任务,执行一次 未执行完毕的任务书加一,当未执行任务书为0的时候 才会来到
+
  dispatch_group_enter/dispatch_group_leave的真正用法 设置GCD任务依赖
+
  dispatch_group_wait 或 dispatch_group_notify: 等待队列组任务完成 会阻塞当前线程 当任务组执行完毕后才会解除阻塞
+
  dispatch_group_notify: 用于监控未执行任务数 当未执行任务归0后 执行其block内部的任务
+
 - NSOperation设置依赖
 
-3.解决手段上的注意点
+解决手段上的注意点
 
 栅栏函数必须自己创建并发队列, 如果传入的是串行队列或全局并发队列 那栅栏就会失效
 
@@ -128,6 +128,7 @@ NSConditionLock                                               条件锁
 - os_unfair_lock用于取代不安全的OSSpinLock，从IOS10开始才支持
 - 从底层调用看，等待os_unfair_lock锁的线程会处于休眠状态，并非忙等
 - 属于low-level lock(低级锁) ，特点等不到锁就休眠
+
 >使用介绍：
 
 - 需要导入头文件#imorpt <os/lock.h>
