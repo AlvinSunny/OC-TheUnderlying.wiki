@@ -12,25 +12,21 @@
 
 > GCD的常用函数
 
-- GCD中有2个用来执行任务的函数
+- GCD中有2个线程相关的函数
 
-> 用同步的方式执行任务
+同步、异步
 
 ```
 void dispatch_sync(dispatch_queue_t queue, DISPATCH_NOESCAPE dispatch_block_t block);
-```
-queue：队列
-block：任务
-
-> 用异步的方式执行任务
-
-```
 void dispatch_async(dispatch_queue_t queue, dispatch_block_t block);
+
+queue：队列       block：任务
 ```
 
-- 串行队列（`Serial Dispatch Queue`）
-   - 让任务排队执行（一个任务执行完毕后，再执行一按一个任务）
-   - 采用 FIFO（先进先出）的原则，即新任务总是被插入到队列的末尾，而读取任务的时候总是从队列的头部开始读取。
+***串行队列（`Serial Dispatch Queue`)***
+
+- 让任务排队顺序执行（一个任务执行完毕后，再执行一按一个任务）
+- 采用 FIFO（先进先出）的原则，即新任务总是被插入到队列的末尾，而读取任务的时候总是从队列的头部开始读取。
 
 每读取一个任务，则从队列中释放一个任务。队列的结构可参考下图：
 
@@ -50,11 +46,13 @@ dispatch_queue_create("mySerialqueu", DISPATCH_QUEUE_SERIAL);
 和`CFUUIDCreate()`这样的`CoreFoundation`框架中的`C语言API`不同，这是需要调用`CFRelease(<#CFTypeRef cf#>)`手动内存管理的.
 
 主队列
+
 - 主队列由系统在程序启动之初就`自动创建`完成
 - 主线程所在的队列就是主队列
 - 主队列也是一种特殊的串行队列，特殊是因为`只能获取不能创建`；主队列不接受创建
 
-并发队列 (`Concurrent Dipatch Queue`)
+***并发队列 (`Concurrent Dipatch Queue`)***
+
 - 可以让多个任务并发（同时）执行（自动开启多个线程同时执行任务）
 - 并发功能只有在异步（`dispatch_async`）函数下才有效
 
@@ -220,4 +218,81 @@ dispatch_queue_create("myConcuQueu", DISPATCH_QUEUE_CONCURRENT);
 
 - 全局并发队列不论获取多少次，返回的都是同一个队列；即 内存地址相同
 - 开发者手动创建的全局并发队列，每次创建出来的都是一个全新的全局并发队列；同名的也依然会创建全新的队列，但不建议这么做；因为有一些处理逻辑会用到这个名字，这样显然会出错 ！
+
+> 问题6：以下代码是在主线程执行输出结果是什么 ? 为什么 ？
+
+```
+    dispatch_queue_t queue = dispatch_queue_create("test", DISPATCH_QUEUE_SERIAL);
+    
+    NSLog(@"任务1 %@",[NSThread currentThread]);
+
+    dispatch_async(queue, ^{//异步串行 开启一条新线程从队列中取出任务顺序执行
+        NSLog(@"任务2 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务3 %@",[NSThread currentThread]);
+    
+    dispatch_sync(queue, ^{
+        NSLog(@"任务4 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务5 %@",[NSThread currentThread]);
+    
+```
+
+输出结果13245, 2之所以在45前面是因为串行队列的原因，任务4需要串行执行 然而任务2和任务4在同一串行队列,串行队列的特点就是顺序执行任务, 虽然是在不同线程,任务2先被取出在4前面所以一定会先执行
+
+谨记:队列里的任务可以被多条线程执行，队列跟线程并非一对一关系
+
+> 问题7：以下代码是在主线程执行输出结果是什么 ? 为什么 ？
+
+```
+
+    dispatch_queue_t queue = dispatch_queue_create("test", DISPATCH_QUEUE_SERIAL);
+    
+    NSLog(@"任务1 %@",[NSThread currentThread]);
+
+    dispatch_async(queue, ^{
+        sleep(5);
+        NSLog(@"任务2 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务3 %@",[NSThread currentThread]);
+    
+    dispatch_sync(queue, ^{
+        NSLog(@"任务4 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务5 %@",[NSThread currentThread]);
+    
+```
+
+输出13245,原因跟第6题一样就算是休眠了5秒钟也是一样的
+
+> 问题8：以下代码是在主线程执行输出结果是什么 ? 为什么 ？
+
+```
+
+
+    dispatch_queue_t queue = dispatch_queue_create("test", DISPATCH_QUEUE_CONCURRENT);
+    
+    NSLog(@"任务1 %@",[NSThread currentThread]);//主线程
+
+    dispatch_async(queue, ^{//开启新线程
+        NSLog(@"任务2 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务3 %@",[NSThread currentThread]);//主线程
+    
+    dispatch_sync(queue, ^{//不会开新线程 在主线程
+        NSLog(@"任务4 %@",[NSThread currentThread]);
+    });
+    
+    NSLog(@"任务5 %@",[NSThread currentThread]);//主线程
+    
+```
+
+13245、13425、13452, 任务1和任务3的顺序可以确定,452的顺序就不一定了并发队列对任务的执行顺序没要去所以或有三种情况,不过45两个任务来说相对的任务4在任务5前面
+
+
 
