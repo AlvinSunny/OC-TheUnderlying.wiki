@@ -1,5 +1,5 @@
 
-##super
+### super
 
 >常见的应用场景：
 
@@ -11,6 +11,7 @@
     }
     return self;
 }
+
 2. 视图加载完毕
  - (void)viewDidLoad {
     [super viewDidLoad];
@@ -19,7 +20,7 @@
 
 ```
 
->用super调用当前方法的意义：表示从父类开始查找该方法的实现，正常的方法调用是从当前类开始的
+> 用super调用当前方法的意义：表示从父类开始查找该方法的实现，正常的方法调用是从当前类开始的
 
 
 -  [super message]的底层实现
@@ -29,7 +30,7 @@
 `2.从父类开始查找方法的实现`
 
 
->class方法的底层实现逻辑
+> class方法的底层实现逻辑
 
 ```
 伪代码
@@ -40,7 +41,7 @@
 }
 ```
 
->superclass的底层实现逻辑
+> superclass的底层实现逻辑
 
 ```
 伪代码
@@ -66,16 +67,16 @@ ENTRY _objc_msgSendSuper2
 
 ### 基本逻辑解读
 
-super 调用，底层会转换为objc_msgSendSuper2函数的调用，接收两个参数 struct objc_super2、 SEL 
+super 调用，底层会转换为objc_msgSendSuper2函数的调用，接收两个参数objc_super2、SEL 
 
 ```
 struct objc_super2 {
-id receiver; //方法调用者
-Class current_class;//当前类
+  id receiver; //方法调用者
+  Class current_class;//当前类
 }
 ```
 
->objc_msgSendSuper2 内部执行逻辑
+> objc_msgSendSuper2 内部执行逻辑
 
 - 先取出current_class通过class->superclass找到父类
 
