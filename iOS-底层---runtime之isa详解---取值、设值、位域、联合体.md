@@ -589,13 +589,13 @@ isa作用:  用来查找类对象、元类对象(实例对象的isa指向类对�
 - `weakly_referenced` 是否被弱引用指向过
 - `has_cxx_dtor` 是否有析构函数, 是否调用过C++的函数 `销毁成员变量`
 - `shiftcls`  类对象内存地址或者元类对象内存地址信息等
- 其中`shiftcls`占用了33位，用来专门存储地址值
-- `extra_rc`       rc是`Reference Counting`的简写，代表`引用计数`； 里面存储的值是对象的引用计数减一
+ 其中`shiftcls`占用了33位,用来专门存储地址值
+- `extra_rc`  占用了19位,rc是`Reference Counting`的简写,代表`引用计数`; 里面存储的值是对象的引用计数减一
 - `has_sidetable_rc` 引用计数是否过大无法存储在ISA中，如果是，那么引用计数会存储在一个叫`SideTable`的类的`refcnts`属性中
 - `unused`  是否可用
 - `magic` 用于在调试时分辨对象是否未完成初始化
 
->疑问: `extra_rc`中存储的值为什么是引用计数减一，直接存引用计数不香吗 ？
+> 疑问: `extra_rc`中存储的值为什么是引用计数减一，直接存引用计数不香吗 ？
 
 不香
 
