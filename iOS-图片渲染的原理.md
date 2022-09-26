@@ -101,7 +101,7 @@ Prefetching：预加载，也就是提前为之后的cell预加载数据（基�
 
 我们先来分析这种方案的问题所在
 
-![Uploading image.png…]()
+<img width="791" alt="image" src="https://user-images.githubusercontent.com/18325280/192318846-b227eedb-3c8d-4311-bbfc-d9a3f06b5ced.png">
 
 UIView是通过CALayer创建FrameBuffer最后显示的。重写了drawRect方法，Calayer会创建一个Backing Store，然后在Backing Store上执行draw函数，最后将内容传递给frameBuffer最终显示
 
@@ -129,7 +129,7 @@ Drawing Off-Screen
 
 问题一：图像展示有这么多细节在里面，可是为什么在平常开发中为什么没有感觉到，可以从哪些地方对自己的工程进行优化
 
-答：我们平常大部分会使用UIImage imageNamed这样的API加载了本地图片，而网络图片则使用了SDWebImage或者YYWebImage等框架来加载。所以没有去细究。
+答：我们平常大部分会使用UIImage imageNamed这样的API加载了本地图片，而网络图片则使用了SDWebImage或者YYWebImage等框架来加载。根本上需要关注内存和线程问题,尽量减少内存占用+异步处理复杂编解码
 
 问题二: 使用imageNamed，系统何时去解码，有没有缓存，缓存的大小是多少，有没有性能问题，和imageWithContentsOfFile有什么区别
 
