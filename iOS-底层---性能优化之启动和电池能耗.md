@@ -1,7 +1,7 @@
 
 写在前面：
 
-###Mach-O文件简介
+### Mach-O文件简介
 
 - `Mach object`的缩写，是`Mac`、`iOS`上用于存储程序、库的标准格式 ; `Mach-O文件`是一种叫法，就像以 `.text` 结尾的文件，被叫做为`text文件`
 
@@ -18,7 +18,7 @@
 - `MH_DSYM`：存储着二进制文件符号信息的文件
 .dSYM/Contents/Resources/DWARF/xx（常用于分析APP的崩溃信息）
 
-###dyld简介
+### dyld简介
  
 在iOS系统中，几乎所有的程序都会用到动态库，而动态库在加载的时候都需要用dyld（位于/usr/lib/dyld）程序进行链接。很多系统库几乎都是每个程序都要用到的，与其在每个程序运行的时候一个一个将这些动态库都加载进来，还不如先把它们打包好，一次加载进来来的快。
 
@@ -41,7 +41,7 @@
 - 系统只加载一次，多个程序共用，节省内存。因此，编译内容更小，而且因为动态库是需要时才被引用，所以更快。
 简单认识：系统的UIKit框架最终被dyld以动态库的形式加载到内存 ！
 
-###系统使用动态链接有几点好处：
+### 系统使用动态链接有几点好处：
 
 代码共用：很多程序都动态链接了这些 `lib`，但它们在内存和磁盘中中只有一份。 易于维护：由于被依赖的 `lib` 是程序执行时才链接的，所以这些 lib 很容易做更新，比如`libSystem.dylib` 是 `libSystem.B.dylib` 的替身，哪天想升级直接换成`libSystem.C.dylib` 然后再替换替身就行了。 减少可执行文件体积：相比静态链接，动态链接在编译时不需要打进去，所以可执行文件的体积要小很多。
 
@@ -52,7 +52,7 @@
 所有动态链接库和我们App中的静态库`.a`和所有类文件编译后的`.o`文件最终都是由dyld，Apple的动态链接器来加载到内存中。每个`image`都是由一个叫做`ImageLoader的类`来负责加载（一一对应）
 
 
-##1. 应用启动
+## 1. 应用启动
 
 APP启动时间长短，直接会影响用户对APP的第一体验；如果启动时间过长，不但会影响体验导致用户直接奥利给，同时可能会触发苹果的 `watch dog`机制 `kill` 掉APP；这就很尴尬了，掉粉啊这 ! APP启动卡死接着直接崩溃了。。。。。。
 
@@ -67,7 +67,7 @@ APP的启动可以分为2种
 ![APP的启动流程.png](https://upload-images.jianshu.io/upload_images/4068785-356985c4a0b1ad55.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 
-###Mach-O文件加载
+### Mach-O文件加载
 
 ![Mach-O文件结构.png](https://upload-images.jianshu.io/upload_images/4068785-a054a9ba88f77759.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
@@ -121,14 +121,14 @@ main()：调用UIKit库中的`UIApplicationMain()`找到应用的委托方法执
 
 12. 初始化完成后，系统使用场景委托或应用程序委托来显示UI并管理应用程序的生命周期。
 
-##总结：
+## 总结：
 
 APP的启动由`dyld主导`，将可执行文件加载到内存，顺便加载所有依赖的动态库
 并由runtime负责`加载完成OC类结构初始化`
 所有初始化工作`结束`后，`dyld就会调用main函数`
 接下来就是`UIApplicationMain函数`，`AppDelegate`的`application:didFinishLaunchingWithOptions:`方法
 
-###补充：
+### 补充：
 
 dyld是苹果操作系统一个重要组成部分，而且令人兴奋的是，它是开源的，任何人可以通过苹果官网下载它的源码来阅读理解它的运作方式（下载地址：[Source Browser](http://link.zhihu.com/?target=http%3A//opensource.apple.com/tarballs/dyld)），了解系统加载动态库的细节。
 
@@ -136,11 +136,9 @@ dyld是苹果操作系统一个重要组成部分，而且令人兴奋的是，�
 
 XNU加载程序可执行文件后，通过分析文件来获得dyld所在路径来加载dyld，同时也把当前主程序的Mach-O头部信息给了dyld；有了头部信息，加载器就可以从头开始，遍历整个Mach-O文件的信息，获取`LoadCommands`(加载命令)、`Data`(数据、代码)；有了这些就正式开始`搭建初始化程序环境`   ! ! ! !
 
-- 加载`dyld`-->`__dyld_start()`-->`dyldbootstrap::start()`-->`_main()函数`; dyld的加载动态库的代码就是从`_main()`开始
+- 加载`dyld`-->`__dyld_start()`-->`dyldbootstrap::start()`-->`_main()函数`; dyld的加载动态库的代码就是从`_main()`开始共九个步骤如下：
 
 <img width="1180" alt="image" src="https://user-images.githubusercontent.com/18325280/192433342-e3530eb8-f388-45a5-8467-077dca176b4b.png">
-
-共九个步骤如下：
 
 **第一步: 设置运行环境，处理环境变量**
 
@@ -196,7 +194,7 @@ rebase步骤先进行，需要把镜像读入内存，并以page为单位进行�
 到这里，dyld整个加载动态库的过程就算完成了。
 ```
 
-##2. 启动时间优化主要针对冷启动
+## 2. 启动时间优化主要针对冷启动
 
 **查看main()函数执行`之前`的耗时：**
 
@@ -232,9 +230,9 @@ pre: previous  在…以前
  libMainThreadChecker.dylib :  6.55 毫秒
 
 ```
-##优化方案：
+## 优化方案：
 
-###dyld优化:
+### dyld优化:
 
 - 减少动态库、合并一些动态库(定期清理不必要的动态库)
 - 减少`Objc类`、`分类`的数量、减少`Selector`数量(定期清理不必要的类、分类)
@@ -248,16 +246,16 @@ C++中的虚函数的作用主要是实现了多态的机制。关于多态，�
 
 - 和oc的多态不同，虽然也可以认为父类拥有多种形态，但OC只支持单继承；父类指针可以指向子类示例，但是不能调用没有在父类中声明的方法；只能调用子类重写的方法
 
-###runtime
+### runtime
 
 - 用`+initialize`方法和`dispatch_once`取代所有的`__attribute__((constructor))`、`C++静态构造器`、Objc的`load`方
 
-###main
+### main
 
 - 在不影响用户体验的前提下，尽可能将一些操作延迟，不要全部都放在`finishLaunching`方法中
 - 按需加载，用到的时候再加载
 
-##3. 电池能耗
+## 3. 电池能耗
 
 手机电池电量是极其有限的，没有电的手机就像一块没有实际作用的模型；一个APP如果对电池消耗影响很大就可能会被用户奥利给 ！
 
