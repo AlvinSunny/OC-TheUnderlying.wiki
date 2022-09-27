@@ -468,18 +468,23 @@ d、刷新View的layer
 
         //注意:显示链接的'.frameinterval '值为1(默认值)意味着以显示的刷新率(~60Hz)获得回调。
         //设置为2将帧速率除以2，因此在每次刷新显示时回调。
-        const NSTimeInterval kDisplayRefreshRate = 60.0; // 60Hz
         // 1、frameInterval : Defines how many display frames must pass between each time the display link fires.
         // 2、先求出gif中每帧图片的播放时间，求出这些播放时间的最大公约数，
         // 3、将这个最大公约数*刷新速率，再与1比取最大值，该值作为frameInterval。
         // 4、将GIF动画的每帧图片显示时间除以帧显示时间的最大公约数，得到单位时间内GIF动画的每个帧显示时间的比例，然后再乘以屏幕刷新速率kDisplayRefreshRate作为displayLink.frameInterval,正好可以用displayLink调用刷新方法的频率来保证GIF动画的帧图片展示时间 frame delays的间隔比例，使GIF动画的效果能够正常显示。
-        self.displayLink.frameInterval = MAX([self frameDelayGreatestCommonDivisor] * kDisplayRefreshRate, 1);
-
+        if (@available(iOS 10, *)) {
+            //调整preferredFramesPerSecond允许我们在显示不快速动画的gif时跳过对displaydirefresh:的不必要调用。使用天花板在太多FPS的情况下犯错，这样我们就不会错过一个帧转换时刻。
+            self.displayLink.preferredFramesPerSecond = ceil(1.0 / [self frameDelayGreatestCommonDivisor]);
+        } else {
+            const NSTimeInterval kDisplayRefreshRate = 60.0; // 60Hz
+            self.displayLink.frameInterval = MAX([self frameDelayGreatestCommonDivisor] * kDisplayRefreshRate, 1);
+        }
         self.displayLink.paused = NO;
     } else {
         [super startAnimating];
     }
 }
+
 ```
 
 - 关键方法 播放GIF动画
