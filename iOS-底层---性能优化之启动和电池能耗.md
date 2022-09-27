@@ -132,11 +132,13 @@ APP的启动由`dyld主导`，将可执行文件加载到内存，顺便加载�
 
 dyld是苹果操作系统一个重要组成部分，而且令人兴奋的是，它是开源的，任何人可以通过苹果官网下载它的源码来阅读理解它的运作方式（下载地址：[Source Browser](http://link.zhihu.com/?target=http%3A//opensource.apple.com/tarballs/dyld)），了解系统加载动态库的细节。
 
->dyld详细流程：
+> dyld3详细流程：
 
 XNU加载程序可执行文件后，通过分析文件来获得dyld所在路径来加载dyld，同时也把当前主程序的Mach-O头部信息给了dyld；有了头部信息，加载器就可以从头开始，遍历整个Mach-O文件的信息，获取`LoadCommands`(加载命令)、`Data`(数据、代码)；有了这些就正式开始`搭建初始化程序环境`   ! ! ! !
 
 - 加载`dyld`-->`__dyld_start()`-->`dyldbootstrap::start()`-->`_main()函数`; dyld的加载动态库的代码就是从`_main()`开始
+
+<img width="1180" alt="image" src="https://user-images.githubusercontent.com/18325280/192433342-e3530eb8-f388-45a5-8467-077dca176b4b.png">
 
 共九个步骤如下：
 
