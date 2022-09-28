@@ -252,14 +252,33 @@ Background decoding/downsampling（子线程解码和降采样）。综合起来
 Prefetching回调中，把降采样的操作放到同步队列serialQueue中，处理完毕之后抛给主线程进行update操作。
 需要特别注意，此处不能是并发队列，否则会造成线程爆炸
 
-关于官方原文如下：
+预加载(Prefetching)协议 UITableViewDataSourcePrefetching,支持最低版本iOS10 
+
+```
+@protocol UITableViewDataSourcePrefetching <NSObject>
+
+@required
+
+// indexPaths are ordered ascending by geometric distance from the table view
+- (void)tableView:(UITableView *)tableView prefetchRowsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths;
+
+@optional
+
+// indexPaths that previously were considered as candidates for pre-fetching, but were not actually used; may be a subset of the previous call to -tableView:prefetchRowsAtIndexPaths:
+- (void)tableView:(UITableView *)tableView cancelPrefetchingForRowsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths;
+
+@end
+
+```
+
+关于线程爆炸官方原文如下：
+
 ```
 Thread Explosion（线程爆炸）
 More images to decode than available CPUs（解码图像数量大于CPU数量）
 GCD continues creating threads as new work is enqueued（GCD创建新线程处理新的任务）
 Each thread gets less time to actually decode images（每个线程获得很少的时间解码图像）
 ```
-
 
 > 图片加载框架+降采样
 
@@ -331,7 +350,4 @@ Each thread gets less time to actually decode images（每个线程获得很少�
 固定本地图片资源推荐使用Image Asset Catalogs,Apple推荐的图片资源管理工具，压缩效率更高，在iOS 12的机器上有10~20%的空间节约，并且每个版本Apple都会持续对其进行优化。
 
 总结: 大量图片显示或超大图显示需要注意`解码`时内存占用问题,以免出现内存飙升CPU负载过重,轻则出现卡顿重则直接被系统强杀;这对一个APP来说都是致命的,建议采取异步+降采样的方式处理图片的显示
-
-
-
 
