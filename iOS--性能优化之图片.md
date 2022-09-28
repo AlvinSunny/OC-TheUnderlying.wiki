@@ -9,7 +9,7 @@
 
 图片本质是一个文件,其后缀表示了图片数据压缩后的格式,压缩模式一般包括:顺序式编码、递增式编码、无失真编码、阶梯式编码
 
-感兴趣可以看看[图片编码介绍]()
+感兴趣可以看看[图片编码介绍](https://www.likecs.com/show-511086.html)
 
 图片解码
 
@@ -64,8 +64,6 @@ FrameBuffer 存储了app每帧的实际输出,和OpenGL中FrameBuffer类似，�
 
 当app视图层级发生变化时，UIKit 会结合 UIWindow 和 Subviews，渲染出一个 frame buffer，然后按60hz的频率扫描（ipad最高可以达到120hz）显示到屏幕上
 
-***解码的触发***
-
 有一个UIImageView当其显示到屏幕上需要UIImage作为数据源,当UIImage持有的数据是未解码的压缩数据时就需要对图像数据进行解码,使其转化为位图数据,解码是一个计算量较大的任务,一般由CPU完成;解码后图片体积的大小`只跟分辨率有关`
 
 ***分辨率和像素的关系***
@@ -85,6 +83,10 @@ FrameBuffer 存储了app每帧的实际输出,和OpenGL中FrameBuffer类似，�
 并且内存饿迅速增加最终会触发系统的内存回收机制,尝试回收其他后台进程的内存,继续下去如果还无法满足就会结束当前进程(FOOM)
 
 <img width="795" alt="image" src="https://user-images.githubusercontent.com/18325280/192768265-cce0ba41-09e7-4aaa-b4d9-d6e703432f13.png">
+
+***解码的触发***
+
+当你用 UIImage 或 CGImageSource的那几个方法创建图片时,图片数据并不会立刻解码;图片设置到 UIImageView 或者 CALayer.contents 中去, 并且 CALayer 被提交到 GPU 前,CGImage 中的数据才会得到解码;这一步是发生在主线程的，并且不可避免。那么当需要加载的图片比较多时，就会对我们应用的响应性造成严重的影响，尤其是在快速滑动的列表上，这个问题会表现得更加突出
 
 ##### 那么如何解决滑动时内存飙升的问题 ？
 
@@ -112,6 +114,204 @@ FrameBuffer 存储了app每帧的实际输出,和OpenGL中FrameBuffer类似，�
 
 [iOS图片加载速度极限优化—FastImageCache解析](https://blog.csdn.net/sqc3375177/article/details/44657235)
 
+
+ iOS默认会在主线程对图像进行解码。解码过程是一个相当复杂的任务，需要消耗非常长的时间。由于在主线程超过16.7ms的任务会引起掉帧，所以我们把解码操作从主线程移到子线程，让耗时的解码操作不占用主线程的时间，解码的核心方法如下:
+
+```
+CGContextRef CGBitmapContextCreate(
+void * data, //这块内存用于存储被绘制的图形，这块内存的size最小不能小于bytesPerRow*height（图形每行的字节数乘以图形的高度），传递NULL意味着由这个函数来管理图形的内存，这可以减少内存泄漏的问题；
+size_t width, //图形的width
+size_t height,//图形的height
+size_t bitsPerComponent, //像素的每个颜色分量使用的 bit 数，在 RGB 颜色空间下指定 8 即可
+size_t bytesPerRow,//位图的每一行使用的字节数，大小至少为 width * bytes per pixel 字节。有意思的是，当我们指定 0 时，系统不仅会为我们自动计算，而且还会进行 cache line alignment 的优化
+CGColorSpaceRef  _Nullable space, //就是我们前面提到的颜色空间，一般使用 RGB 即可；
+uint32_t bitmapInfo//是一个枚举，
+)
+
+```
+
+异步解码上代码
+
+```
+ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+      NSString *imagePath = self.imagePaths;
+      UIImage *image = [UIImage imageWithContentsOfFile:imagePath];
+      UIGraphicsBeginImageContextWithOptions(imageView.bounds.size, YES, 0);
+      [image drawInRect:imageView.bounds];
+      image = UIGraphicsGetImageFromCurrentImageContext();
+      UIGraphicsEndImageContext();
+      dispatch_async(dispatch_get_main_queue(), ^{
+      });
+  });
+
+
+```
+
+虽说能够正常解压，但是我们也会发现一个问题，就是大图片的解压，所以这个地方按照苹果和各大三方代码中的提示要分为2种情况讨论
+
+- 对于小于60M的图片我们直接对图片解码，下面是SD的代码
+
+```
++ (UIImage *)decodedImageWithImage:(UIImage *)image {
+    if (![self shouldDecodeImage:image]) {
+        return image;
+    }
+    
+    CGImageRef imageRef = [self CGImageCreateDecoded:image.CGImage];
+    if (!imageRef) {
+        return image;
+    }
+    UIImage *decodedImage = [[UIImage alloc] initWithCGImage:imageRef scale:image.scale orientation:image.imageOrientation];
+    CGImageRelease(imageRef);
+    SDImageCopyAssociatedObject(image, decodedImage);
+    decodedImage.sd_isDecoded = YES;
+    return decodedImage;
+}
+
+
+```
+
+- 对于大于60M的图片，会对原图片进行缩放以减少占用内存空间，并且解码图片时会把原始的图片数据分成多个tail进行解码，下面是SD的代码
+
+```
++ (UIImage *)decodedAndScaledDownImageWithImage:(UIImage *)image limitBytes:(NSUInteger)bytes {
+    if (![self shouldDecodeImage:image]) {
+        return image;
+    }
+    
+    if (![self shouldScaleDownImage:image limitBytes:bytes]) {
+        return [self decodedImageWithImage:image];
+    }
+    
+    CGFloat destTotalPixels;
+    CGFloat tileTotalPixels;
+    if (bytes == 0) {
+        bytes = kDestImageLimitBytes;
+    }
+    destTotalPixels = bytes / kBytesPerPixel;
+    tileTotalPixels = destTotalPixels / 3;
+    CGContextRef destContext;
+    
+    // autorelease the bitmap context and all vars to help system to free memory when there are memory warning.
+    // on iOS7, do not forget to call [[SDImageCache sharedImageCache] clearMemory];
+    @autoreleasepool {
+        CGImageRef sourceImageRef = image.CGImage;
+        
+        CGSize sourceResolution = CGSizeZero;
+        sourceResolution.width = CGImageGetWidth(sourceImageRef);
+        sourceResolution.height = CGImageGetHeight(sourceImageRef);
+        CGFloat sourceTotalPixels = sourceResolution.width * sourceResolution.height;
+        // Determine the scale ratio to apply to the input image
+        // that results in an output image of the defined size.
+        // see kDestImageSizeMB, and how it relates to destTotalPixels.
+        CGFloat imageScale = sqrt(destTotalPixels / sourceTotalPixels);
+        CGSize destResolution = CGSizeZero;
+        destResolution.width = MAX(1, (int)(sourceResolution.width * imageScale));
+        destResolution.height = MAX(1, (int)(sourceResolution.height * imageScale));
+        
+        // device color space
+        CGColorSpaceRef colorspaceRef = [self colorSpaceGetDeviceRGB];
+        BOOL hasAlpha = [self CGImageContainsAlpha:sourceImageRef];
+        // iOS display alpha info (BGRA8888/BGRX8888)
+        CGBitmapInfo bitmapInfo = kCGBitmapByteOrder32Host;
+        bitmapInfo |= hasAlpha ? kCGImageAlphaPremultipliedFirst : kCGImageAlphaNoneSkipFirst;
+        
+        // kCGImageAlphaNone is not supported in CGBitmapContextCreate.
+        // Since the original image here has no alpha info, use kCGImageAlphaNoneSkipFirst
+        // to create bitmap graphics contexts without alpha info.
+        destContext = CGBitmapContextCreate(NULL,
+                                            destResolution.width,
+                                            destResolution.height,
+                                            kBitsPerComponent,
+                                            0,
+                                            colorspaceRef,
+                                            bitmapInfo);
+        
+        if (destContext == NULL) {
+            return image;
+        }
+        CGContextSetInterpolationQuality(destContext, kCGInterpolationHigh);
+        
+        // Now define the size of the rectangle to be used for the
+        // incremental bits from the input image to the output image.
+        // we use a source tile width equal to the width of the source
+        // image due to the way that iOS retrieves image data from disk.
+        // iOS must decode an image from disk in full width 'bands', even
+        // if current graphics context is clipped to a subrect within that
+        // band. Therefore we fully utilize all of the pixel data that results
+        // from a decoding operation by anchoring our tile size to the full
+        // width of the input image.
+        CGRect sourceTile = CGRectZero;
+        sourceTile.size.width = sourceResolution.width;
+        // The source tile height is dynamic. Since we specified the size
+        // of the source tile in MB, see how many rows of pixels high it
+        // can be given the input image width.
+        sourceTile.size.height = MAX(1, (int)(tileTotalPixels / sourceTile.size.width));
+        sourceTile.origin.x = 0.0f;
+        // The output tile is the same proportions as the input tile, but
+        // scaled to image scale.
+        CGRect destTile;
+        destTile.size.width = destResolution.width;
+        destTile.size.height = sourceTile.size.height * imageScale;
+        destTile.origin.x = 0.0f;
+        // The source seem overlap is proportionate to the destination seem overlap.
+        // this is the amount of pixels to overlap each tile as we assemble the output image.
+        float sourceSeemOverlap = (int)((kDestSeemOverlap/destResolution.height)*sourceResolution.height);
+        CGImageRef sourceTileImageRef;
+        // calculate the number of read/write operations required to assemble the
+        // output image.
+        int iterations = (int)( sourceResolution.height / sourceTile.size.height );
+        // If tile height doesn't divide the image height evenly, add another iteration
+        // to account for the remaining pixels.
+        int remainder = (int)sourceResolution.height % (int)sourceTile.size.height;
+        if(remainder) {
+            iterations++;
+        }
+        // Add seem overlaps to the tiles, but save the original tile height for y coordinate calculations.
+        float sourceTileHeightMinusOverlap = sourceTile.size.height;
+        sourceTile.size.height += sourceSeemOverlap;
+        destTile.size.height += kDestSeemOverlap;
+        for( int y = 0; y < iterations; ++y ) {
+            @autoreleasepool {
+                sourceTile.origin.y = y * sourceTileHeightMinusOverlap + sourceSeemOverlap;
+                destTile.origin.y = destResolution.height - (( y + 1 ) * sourceTileHeightMinusOverlap * imageScale + kDestSeemOverlap);
+                sourceTileImageRef = CGImageCreateWithImageInRect( sourceImageRef, sourceTile );
+                if( y == iterations - 1 && remainder ) {
+                    float dify = destTile.size.height;
+                    destTile.size.height = CGImageGetHeight( sourceTileImageRef ) * imageScale;
+                    dify -= destTile.size.height;
+                    destTile.origin.y += dify;
+                }
+                CGContextDrawImage( destContext, destTile, sourceTileImageRef );
+                CGImageRelease( sourceTileImageRef );
+            }
+        }
+        
+        CGImageRef destImageRef = CGBitmapContextCreateImage(destContext);
+        CGContextRelease(destContext);
+        if (destImageRef == NULL) {
+            return image;
+        }
+#if SD_MAC
+        UIImage *destImage = [[UIImage alloc] initWithCGImage:destImageRef scale:image.scale orientation:kCGImagePropertyOrientationUp];
+#else
+        UIImage *destImage = [[UIImage alloc] initWithCGImage:destImageRef scale:image.scale orientation:image.imageOrientation];
+#endif
+        CGImageRelease(destImageRef);
+        if (destImage == nil) {
+            return image;
+        }
+        SDImageCopyAssociatedObject(image, destImage);
+        destImage.sd_isDecoded = YES;
+        return destImage;
+    }
+}
+
+```
+
+上述代码中，我们看对原始图片进行了缩放，并且对把原始图片分成多块进行批量解码，并且添加了自动释放池，保证了内存的释放操作，由于操作了底层相关的东西，也进行了手动内存的释放，这点是要注意的。当然`子线程解码我们也要控制子线程数量，线程的数量控制最好合CPU核心数保持一致`。针对大文件做缓存的图像体积也大，这个时候使用内存映射(mmap)读取文件优势很大，内存拷贝的量少，拷贝后占用用户内存也不高，文件越大内存映射优势越大。
+
+[iOS图片加载渲染的优化](https://blog.csdn.net/develop_csdn/article/details/123665806) 中讲的很好
 
 > 原图降采样(DownSampling)
 
@@ -431,8 +631,67 @@ imageNamed加载图片会将图片源数据和解码后的数据加载入内存�
 
 也就是说UIImage只有在屏幕上渲染时再去解码。而关于UIImageView的操作一定是在主线程，解码操作是放在主线程的。所以如果在tableview滑动中频繁的创建较大的UIImage渲染展示，会造成主线程阻塞。
 
-总结: imageNamed默认带缓存，缓存通过NSCache实现。适用于需要频繁复用的图片的加载，而imageWithContentsOfFile不会缓存，适用于不常用的较大图片的加载，由于系统默认主线程解码UIImage，所以imageNamed仅仅适用于加载较小的例如APP各个tab的icon，需要在首屏展示的图片。而不适用于滑动的下载好的大量网络图片的本地加载。会造成主线程阻塞
 
+imageNamed默认带缓存，缓存通过NSCache实现。适用于需要频繁复用的图片的加载，而imageWithContentsOfFile不会缓存，适用于不常用的较大图片的加载，由于系统默认主线程解码UIImage，所以imageNamed仅仅适用于加载较小的例如APP各个tab的icon，需要在首屏展示的图片。而不适用于滑动的下载好的大量网络图片的本地加载。会造成主线程阻塞
 
+问题三: 离屏渲染是什么？ 离屏渲染在什么情况下会被触发 ? 离屏渲染的缺点是什么 ？优点是什么 ？
+
+如果要在显示屏上显示内容，我们至少需要一块与屏幕像素数据量一样大的FrameBuffer(帧缓存区)作为像素数据存储区域，然后由显示器把帧缓存区的数据显示到屏幕上。
+有时因为面临一些限制,比如说给视图设置阴影、遮罩、圆角等等此时需要显示的图层不再是单一图层而是混合图层,这种图层更加复杂,GPU无法吧渲染结果直接写入FrameBuffer,而是先暂时把中间的一个临时状态存入另外新开辟的内存区域,之后再写入FrameBuffer，这个过程被称之为离屏渲染
+
+触发: 当视图层级结构比较复杂的时候就需要开辟临时内存区域来渲染数据,这时就触发了离屏渲染
+
+离屏渲染的缺点:
+
+- 开辟缓冲区大小有限,只有2.5个屏幕大小
+- 需要多次切换上下文环境对性能有影响
+
+离屏渲染的优点:
+
+- 专门被用来处理预合成数据,为丰富的图像呈现提供了很好的支持
+
+离屏渲染操作，按对性能影响等级从高到低进行排序: shadows（阴影）、圆角、mask（遮罩）、allowsGroupOpacity（组不透明）、edge antialiasing（抗锯齿）
+
+#### 深入了解图片相关收录文章面试必看:
+
+[iOS 图片使用探究（1）-- 图片基础知识+图片格式](https://www.jianshu.com/p/b5c11c10e10a)
+
+[iOS 图片使用探究（2）-- iOS 动效方案对比](https://www.jianshu.com/p/851307b49de4)
+
+[iOS 图片渲染的原理](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS-%E5%9B%BE%E7%89%87%E6%B8%B2%E6%9F%93%E7%9A%84%E5%8E%9F%E7%90%86)
+
+[iOS 图片加载速度极限优化—FastImageCache解析](https://blog.csdn.net/sqc3375177/article/details/44657235)
+
+[iOS 图像渲染及卡顿问题优化](https://juejin.cn/post/6874046143160909838)
+
+[iOS 图片加载渲染的优化](https://blog.csdn.net/develop_csdn/article/details/123665806)
+
+[iOS 离屏渲染](https://blog.csdn.net/qq_30963589/article/details/121457230)
+
+[iOS 离屏渲染分析/优化](https://www.jianshu.com/p/4ecefe4e4caf)
+
+[iOS GIF动画加载框架-FLAnimatedImage解读](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS-GIF%E5%8A%A8%E7%94%BB%E5%8A%A0%E8%BD%BD)
+
+[iOS GIF动画加载](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS-GIF动画加载)
+
+[iOS 深入分析大图显示问题](https://juejin.cn/post/6844903597549813767)
+
+[iOS的文件内存映射——mmap](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS%E7%9A%84%E6%96%87%E4%BB%B6%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84%E2%80%94%E2%80%94mmap)
+
+[iOS性能优化——图片加载和处理](https://www.jianshu.com/p/7d8a82115060)
+
+[iOS 图片加载解码造成内存峰值的一些思考](https://www.jianshu.com/p/403bcca1529d)
+
+[WWDC2018-降采样官方视频](https://developer.apple.com/videos/play/wwdc2018/219/)
+
+[WWDC2018 图像最佳实践](https://juejin.cn/post/6844903618429059086)
+
+[WWDC心得与延伸:iOS图形性能](https://link.juejin.cn/?target=https%3A%2F%2Fgithub.com%2F100mango%2Fzen%2Fblob%2Fmaster%2FWWDC%25E5%25BF%2583%25E5%25BE%2597%25EF%25BC%259AAdvanced%2520Graphics%2520and%2520Animations%2520for%2520iOS%2520Apps%2FAdvanced%2520Graphics%2520and%2520Animations%2520for%2520iOS%2520Apps.md)
+
+[谈谈 iOS 中图片的解压缩](https://www.ngui.cc/el/1364813.html)
+
+[分辨率、帧速率、码流、采样位深、采样率、比特率](https://blog.csdn.net/fanyun_01/article/details/89946998)
+
+[iOS中ImageIO框架详解与应用分析 原](https://cloud.tencent.com/developer/article/1186094)
 
 
