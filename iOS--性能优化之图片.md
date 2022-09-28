@@ -254,6 +254,8 @@ Prefetching回调中，把降采样的操作放到同步队列serialQueue中，�
 
 预加载(Prefetching)协议 UITableViewDataSourcePrefetching,支持最低版本iOS10 
 
+UITableViewDataSourcePrefetching协议其实是用来通知我们，当前滑动到某个区域后，根据这次滑动的方向接下去可能还会滑向哪些indexPaths。好让我们做一些数据上的预备或者销毁
+
 ```
 @protocol UITableViewDataSourcePrefetching <NSObject>
 
@@ -270,6 +272,9 @@ Prefetching回调中，把降采样的操作放到同步队列serialQueue中，�
 @end
 
 ```
+
+[iOS 10 中的prefetchingEnabled属性](https://www.jianshu.com/p/b158f6fe6776)中介绍了预加载相关的注意点
+
 
 关于线程爆炸官方原文如下：
 
