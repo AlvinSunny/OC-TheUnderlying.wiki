@@ -285,7 +285,46 @@ GCD continues creating threads as new work is enqueued（GCD创建新线程处�
 Each thread gets less time to actually decode images（每个线程获得很少的时间解码图像）
 ```
 
-> 图片加载框架+降采样
+小Tips: 使用串行队列可以很好地避免Thread Explosion，线程切换的代价是非常昂贵的，所以在我们app中应该使用GCD串行队列创建一个解码线程
+
+
+> 官方实现UI实例
+
+我们现在需要实现下面的live按钮
+
+
+<img width="801" alt="image" src="https://user-images.githubusercontent.com/18325280/192313075-45ca7069-5268-4de7-ba8e-02c55b9f9011.png">
+
+先看一种不合理的实现方式
+
+<img width="786" alt="image" src="https://user-images.githubusercontent.com/18325280/192313582-37dcde77-f5a8-4f86-a945-d9589be91552.png">
+
+
+我们先来分析这种方案的问题所在
+
+<img width="791" alt="image" src="https://user-images.githubusercontent.com/18325280/192318846-b227eedb-3c8d-4311-bbfc-d9a3f06b5ced.png">
+
+UIView是通过CALayer创建FrameBuffer最后显示的。重写了drawRect方法，Calayer会创建一个Backing Store，然后在Backing Store上执行draw函数，最后将内容传递给frameBuffer最终显示
+
+Backing Store的默认大小和View的大小成正比，以iphone6为例，750 * 1134 * 4 字节 ≈ 3.4 Mb。
+
+iOS 12，对 backing store 有做优化，它的大小会根据图片的色彩空间，动态改变。 在此之前，如果你使用 sRGB 格式，但是实际绘制的内容，只使用了单通道，那么大小会比实际要的大，造成不必要开销。iOS 12 会自动优化这部分
+
+总结下这种使用drawRect绘制方案的问题:
+
+1. Backing Store的创建造成了不必要的内存开销
+
+2. UIImage先绘制到Backing Store，再渲染到frameBuffer，中间多了一层内存拷贝
+
+3. 背景颜色不需要绘制到Backing Store，直接使用BackGroundColor绘制到FrameBuffer
+
+所以，正确的实现姿势是将这个大的view拆分成小的subview逐个实现。
+
+Drawing Off-Screen
+
+对于需要离屏渲染的场景推荐使用UIGraphicsImageRenderer替代UIGraphicsBeginImageContext，性能更好，并且支持广色域。
+
+#### 图片加载框架+降采样
 
 由于一般都会使用框架来实现图片的下载,而框架会帮我们把下载好的图片直接解压后回调给我们; 这样降采样我们就没法操作了,那么能不能把两者结合起来呢 ? 答案是肯定的
 
@@ -354,5 +393,46 @@ Each thread gets less time to actually decode images（每个线程获得很少�
 
 固定本地图片资源推荐使用Image Asset Catalogs,Apple推荐的图片资源管理工具，压缩效率更高，在iOS 12的机器上有10~20%的空间节约，并且每个版本Apple都会持续对其进行优化。
 
-总结: 大量图片显示或超大图显示需要注意`解码`时内存占用问题,以免出现内存飙升CPU负载过重,轻则出现卡顿重则直接被系统强杀;这对一个APP来说都是致命的,建议采取异步+降采样的方式处理图片的显示
+总结: 
+
+大量图片显示或超大图显示需要注意`解码`时内存占用问题,以免出现内存飙升CPU负载过重,轻则出现卡顿重则直接被系统强杀;这对一个APP来说都是致命的
+
+列表滑动中展示图片处理:
+
+推荐采取`预加载+异步+字节对齐+降采样`的方式提前对图片进行解压处理以达到对内存占用、CPU、GPU性能优化的目的
+
+超大图片处理:
+
+直接使用SDWebImage或者YYWebImage的默认解码缓存技术方案去加载多张这样的大图，带来的结果会是内存爆掉、程序闪退,可以设置SDWebImage或者YYWebImage的Option选项不解码下载好的图片,之后异步降采样解码
+
+场景一:一张超大图加载在一个小的view上 
+
+解决办法: 使用苹果推荐的缩略图DownSampling方案即可
+
+场景二: 微信，微博长图详情那样，全屏加载大图，通过拖动来查看不同位置图片细节
+
+解决方法: 使用苹果的CATiledLayer去加载。原理是分片渲染，滑动时通过指定目标位置，通过映射原图指定位置的部分图片数据解码渲染。这里不再累述，有兴趣的小伙伴可以自行了解下官方API
+
+> 拓展与思考
+
+用提问的方式来拓展一下，针对每个问题进行深入的思考
+
+问题一：图像展示有这么多细节在里面，可是为什么在平常开发中为什么没有感觉到，可以从哪些地方对自己的工程进行优化
+
+答：我们平常大部分会使用UIImage imageNamed这样的API加载了本地图片，而网络图片则使用了SDWebImage或者YYWebImage等框架来加载。根本上需要关注内存和线程问题,尽量减少内存占用+异步处理复杂编解码
+
+问题二: 使用imageNamed，系统何时去解码，有没有缓存，缓存的大小是多少，有没有性能问题，和imageWithContentsOfFile有什么区别
+
+首先先说imageNamed和imageWithContentsOfFile有什么区别，想必大部分小伙伴都很清楚，因为这也是面试老生常谈的东西。imageNamed加载本地图片会缓存图片，也就是加载一千张相同的本地图片，内存中也只会有一份，而imageWithContentsOfFile不会缓存，也就是重复加载相同图片，在内存中会有多份图片数据
+
+imageNamed加载图片会将图片源数据和解码后的数据加载入内存缓存中，只有收到内存警告的时候才会释放，有兴趣的小伙伴可以自行调试一下。
+
+关于UIImage对象何时去解码，其实刚刚我们在降低采样的时候已经提到了，kCGImageSourceShouldCacheImmediately属性系统默认是false，我们可以看ImageIO/CGImageSource.h文件中kCGImageSourceShouldCache的注释
+
+也就是说UIImage只有在屏幕上渲染时再去解码。而关于UIImageView的操作一定是在主线程，解码操作是放在主线程的。所以如果在tableview滑动中频繁的创建较大的UIImage渲染展示，会造成主线程阻塞。
+
+总结: imageNamed默认带缓存，缓存通过NSCache实现。适用于需要频繁复用的图片的加载，而imageWithContentsOfFile不会缓存，适用于不常用的较大图片的加载，由于系统默认主线程解码UIImage，所以imageNamed仅仅适用于加载较小的例如APP各个tab的icon，需要在首屏展示的图片。而不适用于滑动的下载好的大量网络图片的本地加载。会造成主线程阻塞
+
+
+
 
