@@ -184,9 +184,16 @@ iOS中使用mmap可以用c方法的mmap()，也可以使用NSData的接口带上
 附录
 
 [mmap苹果官方文档](https://links.jianshu.com/go?to=https%3A%2F%2Fdeveloper.apple.com%2Flibrary%2Farchive%2Fdocumentation%2FPerformance%2FConceptual%2FFileSystem%2FArticles%2FMappingFiles.html%23%2F%2Fapple_ref%2Fdoc%2Fuid%2F20001990-CJBJFIDD)
+
 [NSDataReadingMappedIfSafe](https://links.jianshu.com/go?to=http%3A%2F%2Fwww.openradar.me%2F12254262)
+
 [iOS内存映射mmap详解](https://www.jianshu.com/p/13f254cf58a7)
+
 [linux中的页缓存和文件IO](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fgdj0001%2Farticle%2Fdetails%2F80136364)
+
 [从内核文件系统看文件读写过程](https://links.jianshu.com/go?to=https%3A%2F%2Fwww.cnblogs.com%2Fhuxiao-tee%2Fp%2F4657851.html)
+
 [linux内存映射mmap原理分析](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fjoejames%2Farticle%2Fdetails%2F37958017)
+
+
 
