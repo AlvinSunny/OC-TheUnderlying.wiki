@@ -5,15 +5,15 @@
 
 有形式的事物，我们看到的，是[图画](https://baike.baidu.com/item/%E5%9B%BE%E7%94%BB/3357821?fromModule=lemma_inlink)、[照片](https://baike.baidu.com/item/%E7%85%A7%E7%89%87/1465692?fromModule=lemma_inlink)、[拓片](https://baike.baidu.com/item/%E6%8B%93%E7%89%87/4065125?fromModule=lemma_inlink)等的统称。图是技术制图中的基础术语，指用点、线、[符号](https://baike.baidu.com/item/%E7%AC%A6%E5%8F%B7/197?fromModule=lemma_inlink)、文字和数字等描绘事物几何特征、形态、位置及大小的一种形式。随着数字采集技术和信号处理理论的发展，越来越多的图片以数字形式[存储](https://baike.baidu.com/item/%E5%AD%98%E5%82%A8/1582924?fromModule=lemma_inlink)
 
-图片编码
+***图片编码***
 
 图片本质是一个文件,其后缀表示了图片数据压缩后的格式,压缩模式一般包括:顺序式编码、递增式编码、无失真编码、阶梯式编码
 
 感兴趣可以看看[图片编码介绍](https://www.likecs.com/show-511086.html)
 
-图片解码
+***图片解码***
 
-为什么要编码和解码 ?
+> 为什么要编码和解码 ?
 
 体积大小可简单描述为：像素宽 * 像素高 * 每个像素点所占字节数 = width * height * 4bytes(RGBA占4字节)
 
