@@ -896,4 +896,5 @@ PINRemoteImage还有两种方法来改善在慢速网络连接下下载图像的
 
 PINRemoteImageCategoryManager定义了一个协议，UIView子类可以实现它，并提供对PINRemoteImageManager的方法的简单访问。在UIImageView, PINAnimatedImageView和UIButton上有内置的类别，它很容易实现一个新的类别。参考已有分类的[UIImageView+PINRemoteImage](/Pod/Classes/Image Categories/UIImageView+PINRemoteImage.h)。
 
+[iOS框架使用：Lottie 动画特效](https://www.jianshu.com/p/6c10331b05f0)
 
