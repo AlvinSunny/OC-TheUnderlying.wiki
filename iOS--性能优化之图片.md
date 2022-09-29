@@ -76,11 +76,13 @@ FrameBuffer 存储了app每帧的实际输出,和OpenGL中FrameBuffer类似，�
 
 <img width="783" alt="image" src="https://user-images.githubusercontent.com/18325280/192768212-27893948-fc18-47ac-ad27-19fbaf4461cf.png">
 
-图片的显示势必要经历解码的阶段,但是解码操作是一个复杂耗时的任务;如果UITableView滑动过程中在cellForRowAtIndexPath方法中加载图片赋值给UIImageView,就相当于在主线程同时进行IO、解码等操作,这样会造成内存迅速增长、CPU负载瞬间提升
+图片的显示势必要经历解码的阶段,解码操作是一个复杂耗时的任务;如果UITableView滑动过程中在cellForRowAtIndexPath方法中加载图片赋值给UIImageView,就相当于在主线程同时进行IO、解码等操作,这样会造成内存迅速增长、CPU负载瞬间提升
 
 内存的占用会导致我们APP的CPU占用高，直接导致耗电大，APP响应变慢进而就会出现卡顿现象
 
-并且内存饿迅速增加最终会触发系统的内存回收机制,尝试回收其他后台进程的内存,继续下去如果还无法满足就会结束当前进程(FOOM)
+并且内存迅速增加最终会触发系统的内存回收机制,尝试回收其他后台进程的内存,继续下去如果还无法满足就会结束当前进程(FOOM)
+
+由此可见加载图片需要注意的关键点是:线程、内存
 
 <img width="795" alt="image" src="https://user-images.githubusercontent.com/18325280/192768265-cce0ba41-09e7-4aaa-b4d9-d6e703432f13.png">
 
@@ -595,7 +597,7 @@ Drawing Off-Screen
 
 总结: 
 
-大量图片显示或超大图显示需要注意`解码`时内存占用问题,以免出现内存飙升CPU负载过重,轻则出现卡顿重则直接被系统强杀;这对一个APP来说都是致命的
+大量图片显示或超大图显示需要注意`解码`时`内存占用和线程`问题,以免出现内存飙升CPU负载过重,轻则出现卡顿重则直接被系统强杀;这对一个APP来说都是致命的
 
 列表滑动中展示图片处理:
 
