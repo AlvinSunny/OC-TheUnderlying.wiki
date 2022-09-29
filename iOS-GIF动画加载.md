@@ -17,15 +17,29 @@
 
 [iOS 图片渲染的原理]()
 
+#### GIF图加载会遇到什么问题 ？
+
+想象一个场景: 在UITableView的cell上显示图片,图片的显示势必要经历解码的阶段,解码操作是一个复杂耗时的任务; 如果UITableView滑动过程中在cellForRowAtIndexPath方法中加载图片赋值给UIImageView,就相当于在主线程同时进行IO、解码等操作,这样会造成内存迅速增长、CPU负载瞬间提升,内存的占用会导致我们APP的CPU占用高，直接导致耗电大，APP响应变慢进而就会出现卡顿现象,并且内存迅速增加最终会触发系统的内存回收机制,尝试回收其他后台进程的内存,继续下去如果还无法满足就会结束当前进程(FOOM)
+
+以上是单张图片展示时的遇到的问题,GIF图是一组多张图片的显示播放,遇到相同情况只会更加的严重几乎是成倍的内存飙升
+
+由此可见需要解决的问题是: 内存飙升、主线程解码、什么时机停止播放
+
+思路:
+
+解决内存飙升: 预加载+根据FPS单张解码+字节对齐
+
+解决主线程解码: 开启子线程异步解码
+
+什么时机停止播放: 显示GIF的视图还在主窗口上 && 显示GIF视图的父控件不为nil && 显示GIF的视图没有被隐藏 && 显示GIF的视图透明度大于0 && 没超过循环播放次数
+
 #### FLAnimatedImage
 
 [FLAnimatedImage](https://link.jianshu.com/?t=https%3A%2F%2Fgithub.com%2FFlipboard%2FFLAnimatedImage) 是由Flipboard开源的iOS平台上播放GIF动画的一个优秀解决方案，在内存占用和播放体验都有不错的表现
 
 对gif图进行解析，将解析后的图片数据放到图片数组里面，这时候先不进行解码，然后启动定时器，定时去数组里面获取单张图片数据去解码，渲染显示到视图上，这样就可以避免一次性对图片数组解码导致的内存飙升问题
 
-FLAnimatedImage会有两个线程同时在运转,其中一个线程负责渲染GIF 的每一帧的图片内容（所谓的渲染，大体上就是加载 GIF 文件数据，然后抽取出来当前需要哪一帧）,这个加载图片的过程是在异步线程进行的
-
-然后 FLAnimatedImage 会有一个内存区域专门放置这些渲染好的帧。这时候，在主线程中的UIImageView会根据当前需要，从这个内存区域中读取相应的帧。这是一个典型的生产者-消费者模式
+FLAnimatedImage会开启异步线程负责解码GIF的每一帧的图片内容(大体上就是加载GIF文件数据，然后抽取出来当前需要哪一帧),然后 FLAnimatedImage会有一个内存区域专门放置这些渲染好的帧。这时候，在主线程中的UIImageView会根据当前需要，从这个内存区域中读取相应的帧。这是一个典型的生产者-消费者模式
 
 FLAnimatedImage是iOS的一个性能动画GIF引擎:
 
@@ -40,6 +54,267 @@ FLAnimatedImage是iOS的一个性能动画GIF引擎:
 FLAnimatedImage就是负责GIF数据的处理，然后提供给FLAnimatedImageView一个UIImage对象, FLAnimatedImageView拿到UIImage对象显示出来就可以了
 
 <img width="756" alt="image" src="https://user-images.githubusercontent.com/18325280/192290788-86e16fad-ff94-4d84-bd65-53169d439bfd.png">
+
+
+> 解决内存飙升+主线程问题FLAnimatedImage的核心处理逻辑 
+
+创建CADisplayLink定时器
+```
+   self.displayLink = [CADisplayLink displayLinkWithTarget:weakProxy selector:@selector(displayDidRefresh:)];
+```
+
+随着屏幕FPS播放GIF
+
+```
+
+- (void)displayDidRefresh:(CADisplayLink *)displayLink {
+   简化后代码....
+   //imageLazilyCachedAtIndex: 图像缓存在索引中
+   UIImage *_Nullable const image = [self.animatedImage imageLazilyCachedAtIndex:self.currentFrameIndex];
+}
+
+
+// See header for more details.
+// Note: both consumer and producer are throttled: consumer by frame timings and producer by the available memory (max buffer window size).
+- (UIImage *)imageLazilyCachedAtIndex:(NSUInteger)index
+{
+    
+    if ([frameIndexesToAddToCache count] > 0) {
+        //核心代码 异步添加帧到我们的缓存
+        [self addFrameIndexesToCache:frameIndexesToAddToCache];
+    }
+  
+    // Get the specified image. 
+    UIImage *const image = self.cachedFramesForIndexes[@(index)];
+    
+    // Purge if needed based on the current playhead position.
+    [self purgeFrameCacheIfNeeded];
+    
+    return image;
+
+}
+
+```
+
+异步解码操作
+
+```
+
+简化过的代码
+- (void)addFrameIndexesToCache:(NSIndexSet *)frameIndexesToAddToCache {
+
+    //异步串行队列,用串行队列是为了防止线程爆炸💥
+    if (!self.serialQueue) {
+        _serialQueue = dispatch_queue_create("com.flipboard.framecachingqueue", DISPATCH_QUEUE_SERIAL);
+    }
+    
+    //开始在后台将请求的帧流传输到缓存中。
+    //weakSelf 避免在块中捕获自我，因为如果动画图像消失了，就没有理由继续工作。
+    __weak __typeof(self) weakSelf = self;
+    dispatch_async(self.serialQueue, ^{
+        // 产生和缓存下一个需要的帧。
+        void (^frameRangeBlock)(NSRange, BOOL *) = ^(NSRange range, BOOL *stop) {
+            // 遍历连续索引;可以比' enumerateIndexesInRange:options:usingBlock: '更快。
+            for (NSUInteger i = range.location; i < NSMaxRange(range); i++) {
+
+                //😁😁😁核心解码代码 imageAtIndex:
+                UIImage *const image = [weakSelf imageAtIndex:i];
+       
+                // 一旦准备好(而不是批处理)，就会逐一返回结果
+                if (image && weakSelf) {
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        weakSelf.cachedFramesForIndexes[@(i)] = image;
+                        [weakSelf.cachedFrameIndexes addIndex:i];
+                        [weakSelf.requestedFrameIndexes removeIndex:i];
+                    });
+                }
+            }
+        };
+        
+        [frameIndexesToAddToCache enumerateRangesInRange:firstRange options:0 usingBlock:frameRangeBlock];
+        [frameIndexesToAddToCache enumerateRangesInRange:secondRange options:0 usingBlock:frameRangeBlock];
+
+    });
+}
+
+
+
+- (UIImage *)imageAtIndex:(NSUInteger)index
+{
+    // 载入图像对象只完成了一半的工作，显示图像视图仍然需要同步等待并解码图像，所以我们继续在后台线程中执行。
+    if (self.isPredrawingEnabled) {
+        image = [[self class] predrawnImageFromImage:image];
+    }
+    return image;
+}
+
+
+```
+
+解码核心逻辑 predrawnImageFromImage:
+
+```
+
+
+#define BYTE_SIZE               8               /* byte size in bits */
+
+#pragma mark Image Decoding
+
+// 解码图像数据，并将其完全绘制在内存中;它是线程安全的，因此可以在后台线程中调用
+// 成功时，返回的对象是一个新的' UIImage '实例，其内容与传入的对象相同。
+// 失败时，返回的对象是传入的未更改的对象;数据不会被预绘制到内存中，并且会记录错误
+// First inspired by & good Karma to: https://gist.github.com/steipete/1144242
+
++ (UIImage *)predrawnImageFromImage:(UIImage *)imageToPredraw {
+
+    // 总是使用设备RGB颜色空间，以简单和可预测性将发生什么。
+    const CGColorSpaceRef _Nullable colorSpaceDeviceRGBRef = CGColorSpaceCreateDeviceRGB();
+    // Early return on failure!
+    if (!colorSpaceDeviceRGBRef) {
+        FLLog(FLLogLevelError, @"Failed to `CGColorSpaceCreateDeviceRGB` for image %@", imageToPredraw);
+        return imageToPredraw;
+    }
+    
+    /**
+    即使图像没有透明度，我们也必须添加额外的通道，因为Quartz不支持其他像素格式，除了32 bpp/8 bpc的RGB:
+    kcgimagealphanoneskiipfirst, kCGImageAlphaNoneSkipLast, kCGImageAlphaPremultipliedFirst, kCGImageAlphaPremultipliedLast 
+    (来源:docs“Quartz 2D Programming Guide &gt;图形上下文的在表2-1位图图形上下文支持的像素格式”) 
+    */
+    const size_t numberOfComponents = CGColorSpaceGetNumberOfComponents(colorSpaceDeviceRGBRef) + 1; // 4: RGB + A
+    
+    //“在iOS 4.0和更高版本，OS X v10.6和更高版本中，如果你想让Quartz为位图分配内存，你可以传递NULL。”(来源:文档)
+
+    void *_Nullable data = NULL;
+    const size_t width = imageToPredraw.size.width;//宽
+    const size_t height = imageToPredraw.size.height;//高
+    const size_t bitsPerComponent = CHAR_BIT; //CHAR_BIT:表示每个字节的位数
+    
+    //字节对齐
+    const size_t bitsPerPixel = (bitsPerComponent * numberOfComponents);
+    const size_t bytesPerPixel = (bitsPerPixel / BYTE_SIZE);
+    const size_t bytesPerRow = (bytesPerPixel * width);
+    
+    CGBitmapInfo bitmapInfo = kCGBitmapByteOrderDefault;
+    
+    CGImageAlphaInfo alphaInfo = CGImageGetAlphaInfo(imageToPredraw.CGImage);
+    // 如果alpha信息与支持的格式之一不匹配(见上面)，选择一个合理的支持格式。
+    // 对于在iOS 3.2及更高版本中创建的位图，绘图环境使用预乘ARGB格式存储位图数据。”(来源:文档)
+    if (alphaInfo == kCGImageAlphaNone || alphaInfo == kCGImageAlphaOnly) {
+        alphaInfo = kCGImageAlphaNoneSkipFirst;
+    } else if (alphaInfo == kCGImageAlphaFirst) {
+        alphaInfo = kCGImageAlphaPremultipliedFirst;
+    } else if (alphaInfo == kCGImageAlphaLast) {
+        alphaInfo = kCGImageAlphaPremultipliedLast;
+    }
+
+    // “用于指定alpha通道信息的常量是用‘CGImageAlphaInfo’类型声明的，但可以安全地传递给这个参数。”(来源:文档)
+    bitmapInfo |= alphaInfo;
+    
+    /**
+     创建我们自己的绘图上下文;
+     UIGraphicsGetCurrentContext/UIGraphicsBeginImageContextWithOptions不会创建一个新的上下文，
+     而是返回当前的不是线程安全的上下文(例如主线程可以同时使用它)
+
+     注意:不值得为多帧缓存位图上下文(“唯一键”将是' width '， ' height '和' hasAlpha ')，
+     它会慢大约50%。在libRIP的“CGSBlendBGRA8888toARGB8888”中花费的时间突然增加了——不知道为什么。
+     */
+    const CGContextRef _Nullable bitmapContextRef = CGBitmapContextCreate(data, width, height, bitsPerComponent, bytesPerRow, colorSpaceDeviceRGBRef, bitmapInfo);
+
+    CGColorSpaceRelease(colorSpaceDeviceRGBRef);
+
+    // Early return on failure!
+    if (!bitmapContextRef) {
+        return imageToPredraw;
+    }
+    
+    // 在位图上下文中绘制图像，并通过保留接收者的属性来创建图像。
+    CGContextDrawImage(bitmapContextRef, CGRectMake(0.0, 0.0, imageToPredraw.size.width, imageToPredraw.size.height), imageToPredraw.CGImage);
+    //创建图像
+    const CGImageRef _Nullable predrawnImageRef = CGBitmapContextCreateImage(bitmapContextRef);
+    UIImage *_Nullable predrawnImage = predrawnImageRef ? [UIImage imageWithCGImage:predrawnImageRef scale:imageToPredraw.scale orientation:imageToPredraw.imageOrientation] : nil;
+
+    CGImageRelease(predrawnImageRef);
+    CGContextRelease(bitmapContextRef);
+    
+    // Early return on failure!
+    if (!predrawnImage) {
+        return imageToPredraw;
+    }
+    
+    return predrawnImage;
+}
+
+```
+
+> 解决什么时机停止播放问题FLAnimatedImage的核心处理逻辑 
+
+```
+
+通过self.shouldAnimate控制是否继续播放GIF
+- (void)updateShouldAnimate {
+    const BOOL isVisible = self.window && self.superview && ![self isHidden] && self.alpha > 0.0;
+    self.shouldAnimate = self.animatedImage && isVisible;
+}
+
+第一处
+- (void)setAnimatedImage:(FLAnimatedImage *)animatedImage {
+    //简化后的代码.....
+     // Start animating after the new animated image has been set.
+     [self updateShouldAnimate];
+     if (self.shouldAnimate) {
+         [self startAnimating];
+     }
+}
+
+第二处
+- (void)didMoveToSuperview {
+    [super didMoveToSuperview];
+    
+    [self updateShouldAnimate];
+    if (self.shouldAnimate) {
+        [self startAnimating];
+    } else {
+        [self stopAnimating];
+    }
+}
+
+第三处
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    
+    [self updateShouldAnimate];
+    if (self.shouldAnimate) {
+        [self startAnimating];
+    } else {
+        [self stopAnimating];
+    }
+}
+
+第四处
+- (void)setAlpha:(CGFloat)alpha {
+    [super setAlpha:alpha];
+    [self updateShouldAnimate];
+    if (self.shouldAnimate) {
+        [self startAnimating];
+    } else {
+        [self stopAnimating];
+    }
+}
+
+第五处
+- (void)setHidden:(BOOL)hidden {
+
+    [super setHidden:hidden];
+
+    [self updateShouldAnimate];
+    if (self.shouldAnimate) {
+        [self startAnimating];
+    } else {
+        [self stopAnimating];
+    }
+}
+
+```
 
 > FLAnimatedImage使用
 
