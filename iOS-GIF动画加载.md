@@ -17,10 +17,9 @@
 
 [iOS 图片渲染的原理]()
 
-#### FLAnimatedImage框架对GIF渲染原理分析
+#### FLAnimatedImage
 
 [FLAnimatedImage](https://link.jianshu.com/?t=https%3A%2F%2Fgithub.com%2FFlipboard%2FFLAnimatedImage) 是由Flipboard开源的iOS平台上播放GIF动画的一个优秀解决方案，在内存占用和播放体验都有不错的表现
-
 
 对gif图进行解析，将解析后的图片数据放到图片数组里面，这时候先不进行解码，然后启动定时器，定时去数组里面获取单张图片数据去解码，渲染显示到视图上，这样就可以避免一次性对图片数组解码导致的内存飙升问题
 
@@ -95,7 +94,6 @@ FLAnimatedImage项目采用了“生产者和消费者”模型来处理这个GI
 @property (nonatomic, strong, readonly) NSData *data; 
 
 ```
-
 
 > FLAnimatedImage源码解析
 
