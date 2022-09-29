@@ -670,8 +670,6 @@ imageNamed默认带缓存，缓存通过NSCache实现。适用于需要频繁复
 
 [iOS 离屏渲染分析/优化](https://www.jianshu.com/p/4ecefe4e4caf)
 
-[iOS GIF动画加载框架-FLAnimatedImage解读](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS-GIF%E5%8A%A8%E7%94%BB%E5%8A%A0%E8%BD%BD)
-
 [iOS GIF动画加载](https://github.com/AlvinSunny/OC-TheUnderlying/wiki/iOS-GIF动画加载)
 
 [iOS 深入分析大图显示问题](https://juejin.cn/post/6844903597549813767)
