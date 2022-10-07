@@ -230,8 +230,11 @@ _FBKVOInfo私有类提供了一个全能初始化方法，来初始化以上实�
 同时_FBKVOInfo私有类还重写了isEqual:和hash方法，用来进行_FBKVOInfo对象的判等性。当我们在自定义对象时，需要重写isEqual:和hash方法，作为自定义对象相等性的判断
 
 优化判断对象相等性的效率：
+
 1.首先判断hash值是否相等，若相等则进行第2步；若不等，则直接判断不等；hash值是对象判等的必要非充分条件；（即没它一定不行，有它不一定行）
+
 2.在hash值相等的情况下，再进行对象判等, 作为判等的结果；
+
 关于对象相等性判断，请看大神Mattt Thompson的一篇博客 [Equality](https://link.jianshu.com/?t=http%3A%2F%2Fnshipster.com%2Fequality%2F)
 
 ```
@@ -385,9 +388,13 @@ _FBKVOSharedController私有类的初始化方法，支持iOS 系统和Mac系统
 ```
 
 _FBKVOSharedController在这个方法中，调用系统KVO方法，将自己注册为观察者，思路如下：
-1.首先将被监听的信息对象_FBKVOInfo保存到_infos中；
-2.然后调用系统KVO方法将自己注册为被监听对象object的观察者；
-3.最后修改监听的状态；当不再监听时，安全移除观察者；
+
+1.首先将被监听的信息对象_FBKVOInfo保存到_infos中
+
+2.然后调用系统KVO方法将自己注册为被监听对象object的观察者
+
+3.最后修改监听的状态；当不再监听时，安全移除观察者
+
 
 ```
 //添加监听
@@ -492,9 +499,13 @@ _FBKVOSharedController在这个方法中，调用系统KVO方法，将自己注�
 ```
 
 _FBKVOSharedController实现了移除观察者的方法，思路如下：
-1.首先从_infos中移除被监听的属性信息对象info；
-2.然后根据监听状态，通过调用系统的方法，移除正在被监听的属性信息对象info；
-3.最后修改监听状态；
+
+1.首先从_infos中移除被监听的属性信息对象info
+
+2.然后根据监听状态，通过调用系统的方法，移除正在被监听的属性信息对象info
+
+3.最后修改监听状态
+
 
 ```
 - (void)unobserve:(id)object info:(nullable _FBKVOInfo *)info
